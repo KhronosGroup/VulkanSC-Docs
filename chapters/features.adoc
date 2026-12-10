@@ -1372,7 +1372,7 @@ This structure describes the following features:
   * [[features-sparseImageInt64Atomics]] pname:sparseImageInt64Atomics
     indicates whether 64-bit integer atomics can: be used on sparse images.
 
-:refpage: VkPhysicalDeviceShaderAtomicInt64FeaturesEXT
+:refpage: VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT
 include::{chapters}/features.adoc[tag=features]
 
 include::{generated}/validity/structs/VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT.adoc[]
@@ -1416,8 +1416,8 @@ ifndef::VK_KHR_shader_untyped_pointers[]
 endif::VK_KHR_shader_untyped_pointers[]
 ifdef::VK_KHR_shader_untyped_pointers[]
     objects unless the <<features-shaderUntypedPointers,
-    pname:shaderUntypedPointer>> feature is enabled and they are accessed in
-    32-bit multiples or 16-bit multiples if the
+    pname:shaderUntypedPointers>> feature is enabled and they are accessed
+    in 32-bit multiples or 16-bit multiples if the
     <<{anchor-prefix}features-storageBuffer16BitAccess,
     pname:storageBuffer16BitAccess>> feature is enabled.
 endif::VK_KHR_shader_untyped_pointers[]
@@ -1887,7 +1887,7 @@ endif::VK_KHR_fragment_shading_rate[]
     ename:VK_QUERY_TYPE_MESH_PRIMITIVES_GENERATED_EXT query type and
     statistic queries containing the
     ename:VK_QUERY_PIPELINE_STATISTIC_TASK_SHADER_INVOCATIONS_BIT_EXT and
-    ename:VK_QUERY_PIPELINE_STATISTIC_MESH_SHADER_INVOCATIONS_BIT_EXT flags
+    ename:VK_QUERY_PIPELINE_STATISTIC_MESH_SHADER_INVOCATIONS_BIT_EXT flags.
 
 :refpage: VkPhysicalDeviceMeshShaderFeaturesEXT
 include::{chapters}/features.adoc[tag=features]
@@ -2173,8 +2173,8 @@ This structure describes the following features:
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * [[features-indirectCopy]] pname:indirectCopy indicates whether
-    <<indirect-copies, indirect memory to memory or, memory to image
-    copies>> are supported.
+    <<indirect-copies, indirect memory to memory or memory to image copies>>
+    are supported.
 
 :refpage: VkPhysicalDeviceCopyMemoryIndirectFeaturesNV
 include::{chapters}/features.adoc[tag=features]
@@ -2337,7 +2337,7 @@ ifndef::VK_BASE_VERSION_1_2[:anchor-prefix:]
     availability and visibility chains>> with more than one element.
 // end::VK_KHR_vulkan_memory_model-features[]
 
-:refpage: VkPhysicalDeviceVulkanMemoryModelFeaturesKHR
+:refpage: VkPhysicalDeviceVulkanMemoryModelFeatures
 include::{chapters}/features.adoc[tag=features]
 
 include::{generated}/validity/structs/VkPhysicalDeviceVulkanMemoryModelFeatures.adoc[]
@@ -2495,7 +2495,7 @@ This structure describes the following features:
 
 See <<shaders-scope-quad, Quad shader scope>> for more information.
 
-:refpage: VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR.
+:refpage: VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR
 include::{chapters}/features.adoc[tag=features]
 
 include::{generated}/validity/structs/VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR.adoc[]
@@ -2680,7 +2680,7 @@ This structure describes the following feature:
     structure.
   * [[features-fragmentDensityMapOffset]] pname:fragmentDensityMapOffset
     specifies whether the implementation supports
-    <<renderpass-fragmentdensitymapoffsets,fragment density map offsets>>
+    <<renderpass-fragmentdensitymapoffsets,fragment density map offsets>>.
 
 :refpage: VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT
 include::{chapters}/features.adoc[tag=features]
@@ -2973,7 +2973,7 @@ same members as the sname:VkPhysicalDeviceBufferDeviceAddressFeatures
 structure, but the functionality indicated by the members is expressed
 differently.
 The features indicated by the
-sname:VkPhysicalDeviceBufferDeviceAddressFeatures structure requires
+sname:VkPhysicalDeviceBufferDeviceAddressFeatures structure require
 additional flags to be passed at memory allocation time, and the capture and
 replay mechanism is built around opaque capture addresses for buffer and
 memory objects.
@@ -3116,10 +3116,9 @@ This structure describes the following features:
     capability.
   * [[features-cooperativeMatrixRobustBufferAccessNV]]
     pname:cooperativeMatrixRobustBufferAccess indicates that the
-    implementation supports implementation supports
-    <<shaders-robust-buffer-access, robust buffer access>> for SPIR-V
-    code:OpCooperativeMatrixLoadNV and code:OpCooperativeMatrixStoreNV
-    instructions.
+    implementation supports <<shaders-robust-buffer-access, robust buffer
+    access>> for SPIR-V code:OpCooperativeMatrixLoadNV and
+    code:OpCooperativeMatrixStoreNV instructions.
 
 :refpage: VkPhysicalDeviceCooperativeMatrixFeaturesNV
 include::{chapters}/features.adoc[tag=features]
@@ -3263,6 +3262,50 @@ include::{chapters}/features.adoc[tag=features]
 include::{generated}/validity/structs/VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV.adoc[]
 --
 endif::VK_NV_cooperative_matrix_decode_vector[]
+
+ifdef::VK_EXT_cooperative_matrix_maintenance1[]
+[open,refpage='VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT',desc='Structure describing cooperative matrix features that can be supported by an implementation',type='structs']
+--
+The sname:VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT structure
+is defined as:
+
+include::{generated}/api/structs/VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT.adoc[]
+
+This structure describes the following features:
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * [[features-cooperativeMatrixProperties2EXT]]
+    pname:cooperativeMatrixProperties2 indicates that the implementation
+    supports the flink:vkGetPhysicalDeviceCooperativeMatrixProperties2EXT
+    command.
+  * [[features-cooperativeMatrixReductionsEXT]]
+    pname:cooperativeMatrixReductions indicates that the implementation
+    supports the code:CooperativeMatrixReductionsEXT SPIR-V capability.
+    This allows performing (row, column, 2x2, or all element) reductions on
+    matrices.
+  * [[features-cooperativeMatrixConversionsEXT]]
+    pname:cooperativeMatrixConversions indicates that the implementation
+    supports the code:CooperativeMatrixConversionsEXT SPIR-V capability.
+    This allows converting accumulator matrices to A or B matrices.
+  * [[features-cooperativeMatrixPerElementOperationsEXT]]
+    pname:cooperativeMatrixPerElementOperations indicates that the
+    implementation supports the
+    code:CooperativeMatrixPerElementOperationsEXT SPIR-V capability.
+    This allows performing element-wise operations on matrix elements using
+    a callback function.
+  * [[features-cooperativeMatrixGetCoordinateEXT]]
+    pname:cooperativeMatrixGetCoordinate indicates that the implementation
+    supports the code:CooperativeMatrixGetCoordinateEXT SPIR-V capability.
+    This allows querying locations for a matrix element.
+
+:refpage: VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT
+include::{chapters}/features.adoc[tag=features]
+
+include::{generated}/validity/structs/VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT.adoc[]
+--
+endif::VK_EXT_cooperative_matrix_maintenance1[]
 
 ifdef::VK_NV_cooperative_vector[]
 [open,refpage='VkPhysicalDeviceCooperativeVectorFeaturesNV',desc='Structure describing cooperative vector features that can be supported by an implementation',type='structs']
@@ -3429,7 +3472,7 @@ This structure describes the following feature:
     indicates that the implementation supports the
     code:IntegerFunctions2INTEL SPIR-V capability.
 
-:refpage: VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTELfeatures.
+:refpage: VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL
 include::{chapters}/features.adoc[tag=features]
 
 include::{generated}/validity/structs/VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL.adoc[]
@@ -4135,7 +4178,7 @@ This structure describes the following feature:
   ** ename:VK_FORMAT_ASTC_6x6x6_SRGB_BLOCK_EXT
   ** ename:VK_FORMAT_ASTC_6x6x6_SFLOAT_BLOCK_EXT
 
-:refpage: VkPhysicalDeviceTextureCompressionASTC3DFeatures
+:refpage: VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT
 include::{chapters}/features.adoc[tag=features]
 
 include::{generated}/validity/structs/VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT.adoc[]
@@ -4429,7 +4472,7 @@ This structure describes the following features:
      and ename:VK_QUERY_TYPE_ACCELERATION_STRUCTURE_SIZE_KHR.
   ** A new access flag ename:VK_ACCESS_2_SHADER_BINDING_TABLE_READ_BIT_KHR.
   ** A new pipeline stage flag bit
-     ename:VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_COPY_BIT_KHR
+     ename:VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_COPY_BIT_KHR.
   * [[features-rayTracingPipelineTraceRaysIndirect2]]
     pname:rayTracingPipelineTraceRaysIndirect2 indicates whether the
     implementation supports the extended indirect ray tracing command
@@ -4783,8 +4826,15 @@ This structure describes the following features:
     structure.
   * [[features-extendedDynamicState3TessellationDomainOrigin]]
     pname:extendedDynamicState3TessellationDomainOrigin indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_KHR_maintenance2,VK_GRAPHICS_VERSION_1_1[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_TESSELLATION_DOMAIN_ORIGIN_EXT
+endif::VK_KHR_maintenance2,VK_GRAPHICS_VERSION_1_1[]
+ifndef::VK_KHR_maintenance2,VK_GRAPHICS_VERSION_1_1[]
+    the dynamic state added by `apiext:VK_KHR_maintenance2` or Vulkan 1.1.
+    It must: be ename:VK_FALSE if none of them is supported.
+endif::VK_KHR_maintenance2,VK_GRAPHICS_VERSION_1_1[]
   * [[features-extendedDynamicState3DepthClampEnable]]
     pname:extendedDynamicState3DepthClampEnable indicates that the
     implementation supports the following dynamic state:
@@ -4827,84 +4877,246 @@ This structure describes the following features:
   ** ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT
   * [[features-extendedDynamicState3RasterizationStream]]
     pname:extendedDynamicState3RasterizationStream indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_EXT_transform_feedback[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_RASTERIZATION_STREAM_EXT
+endif::VK_EXT_transform_feedback[]
+ifndef::VK_EXT_transform_feedback[]
+    the dynamic state added by `apiext:VK_EXT_transform_feedback`.
+    It must: be ename:VK_FALSE if `apiext:VK_EXT_transform_feedback` is not
+    supported.
+endif::VK_EXT_transform_feedback[]
   * [[features-extendedDynamicState3ConservativeRasterizationMode]]
     pname:extendedDynamicState3ConservativeRasterizationMode indicates that
-    the implementation supports the following dynamic state:
+    the implementation supports
+ifdef::VK_EXT_conservative_rasterization[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_CONSERVATIVE_RASTERIZATION_MODE_EXT
+endif::VK_EXT_conservative_rasterization[]
+ifndef::VK_EXT_conservative_rasterization[]
+    the dynamic state added by `apiext:VK_EXT_conservative_rasterization`.
+    It must: be ename:VK_FALSE if `apiext:VK_EXT_conservative_rasterization`
+    is not supported.
+endif::VK_EXT_conservative_rasterization[]
   * [[features-extendedDynamicState3ExtraPrimitiveOverestimationSize]]
     pname:extendedDynamicState3ExtraPrimitiveOverestimationSize indicates
-    that the implementation supports the following dynamic state:
+    that the implementation supports
+ifdef::VK_EXT_conservative_rasterization[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_EXTRA_PRIMITIVE_OVERESTIMATION_SIZE_EXT
+endif::VK_EXT_conservative_rasterization[]
+ifndef::VK_EXT_conservative_rasterization[]
+    the dynamic state added by `apiext:VK_EXT_conservative_rasterization`.
+    It must: be ename:VK_FALSE if `apiext:VK_EXT_conservative_rasterization`
+    is not supported.
+endif::VK_EXT_conservative_rasterization[]
   * [[features-extendedDynamicState3DepthClipEnable]]
     pname:extendedDynamicState3DepthClipEnable indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_EXT_depth_clip_enable[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_DEPTH_CLIP_ENABLE_EXT
+endif::VK_EXT_depth_clip_enable[]
+ifndef::VK_EXT_depth_clip_enable[]
+    the dynamic state added by `apiext:VK_EXT_depth_clip_enable`.
+    It must: be ename:VK_FALSE if `apiext:VK_EXT_depth_clip_enable` is not
+    supported.
+endif::VK_EXT_depth_clip_enable[]
   * [[features-extendedDynamicState3SampleLocationsEnable]]
     pname:extendedDynamicState3SampleLocationsEnable indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_EXT_sample_locations[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_ENABLE_EXT
+endif::VK_EXT_sample_locations[]
+ifndef::VK_EXT_sample_locations[]
+    the dynamic state added by `apiext:VK_EXT_sample_locations`.
+    It must: be ename:VK_FALSE if `apiext:VK_EXT_sample_locations` is not
+    supported.
+endif::VK_EXT_sample_locations[]
   * [[features-extendedDynamicState3ColorBlendAdvanced]]
     pname:extendedDynamicState3ColorBlendAdvanced indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_EXT_blend_operation_advanced[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT
+endif::VK_EXT_blend_operation_advanced[]
+ifndef::VK_EXT_blend_operation_advanced[]
+    the dynamic state added by `apiext:VK_EXT_blend_operation_advanced`.
+    It must: be ename:VK_FALSE if `apiext:VK_EXT_blend_operation_advanced`
+    is not supported.
+endif::VK_EXT_blend_operation_advanced[]
   * [[features-extendedDynamicState3ProvokingVertexMode]]
     pname:extendedDynamicState3ProvokingVertexMode indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_EXT_provoking_vertex[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_PROVOKING_VERTEX_MODE_EXT
+endif::VK_EXT_provoking_vertex[]
+ifndef::VK_EXT_provoking_vertex[]
+    the dynamic state added by `apiext:VK_EXT_provoking_vertex`.
+    It must: be ename:VK_FALSE if `apiext:VK_EXT_provoking_vertex` is not
+    supported.
+endif::VK_EXT_provoking_vertex[]
   * [[features-extendedDynamicState3LineRasterizationMode]]
     pname:extendedDynamicState3LineRasterizationMode indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_LINE_RASTERIZATION_MODE_EXT
+endif::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+ifndef::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+    the dynamic state added by Vulkan 1.4,
+    `apiext:VK_KHR_line_rasterization` or
+    `apiext:VK_EXT_line_rasterization`.
+    It must: be ename:VK_FALSE if none of them is supported.
+endif::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
   * [[features-extendedDynamicState3LineStippleEnable]]
     pname:extendedDynamicState3LineStippleEnable indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_LINE_STIPPLE_ENABLE_EXT
+endif::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+ifndef::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+    the dynamic state added by Vulkan 1.4,
+    `apiext:VK_KHR_line_rasterization` or
+    `apiext:VK_EXT_line_rasterization`.
+    It must: be ename:VK_FALSE if none of them is supported.
+endif::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
   * [[features-extendedDynamicState3DepthClipNegativeOneToOne]]
     pname:extendedDynamicState3DepthClipNegativeOneToOne indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_EXT_depth_clip_control[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_DEPTH_CLIP_NEGATIVE_ONE_TO_ONE_EXT
+endif::VK_EXT_depth_clip_control[]
+ifndef::VK_EXT_depth_clip_control[]
+    the dynamic state added by `apiext:VK_EXT_depth_clip_control`.
+    It must: be ename:VK_FALSE if `apiext:VK_EXT_depth_clip_control` is not
+    supported.
+endif::VK_EXT_depth_clip_control[]
   * [[features-extendedDynamicState3ViewportWScalingEnable]]
     pname:extendedDynamicState3ViewportWScalingEnable indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_NV_clip_space_w_scaling[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_VIEWPORT_W_SCALING_ENABLE_NV
+endif::VK_NV_clip_space_w_scaling[]
+ifndef::VK_NV_clip_space_w_scaling[]
+    the dynamic state added by `apiext:VK_NV_clip_space_w_scaling`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_clip_space_w_scaling` is not
+    supported.
+endif::VK_NV_clip_space_w_scaling[]
   * [[features-extendedDynamicState3ViewportSwizzle]]
     pname:extendedDynamicState3ViewportSwizzle indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_NV_viewport_swizzle[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_VIEWPORT_SWIZZLE_NV
+endif::VK_NV_viewport_swizzle[]
+ifndef::VK_NV_viewport_swizzle[]
+    the dynamic state added by `apiext:VK_NV_viewport_swizzle`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_viewport_swizzle` is not
+    supported.
+endif::VK_NV_viewport_swizzle[]
   * [[features-extendedDynamicState3CoverageToColorEnable]]
     pname:extendedDynamicState3CoverageToColorEnable indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_NV_fragment_coverage_to_color[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_COVERAGE_TO_COLOR_ENABLE_NV
+endif::VK_NV_fragment_coverage_to_color[]
+ifndef::VK_NV_fragment_coverage_to_color[]
+    the dynamic state added by `apiext:VK_NV_fragment_coverage_to_color`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_fragment_coverage_to_color`
+    is not supported.
+endif::VK_NV_fragment_coverage_to_color[]
   * [[features-extendedDynamicState3CoverageToColorLocation]]
     pname:extendedDynamicState3CoverageToColorLocation indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_NV_fragment_coverage_to_color[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_COVERAGE_TO_COLOR_LOCATION_NV
+endif::VK_NV_fragment_coverage_to_color[]
+ifndef::VK_NV_fragment_coverage_to_color[]
+    the dynamic state added by `apiext:VK_NV_fragment_coverage_to_color`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_fragment_coverage_to_color`
+    is not supported.
+endif::VK_NV_fragment_coverage_to_color[]
   * [[features-extendedDynamicState3CoverageModulationMode]]
     pname:extendedDynamicState3CoverageModulationMode indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_NV_framebuffer_mixed_samples[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_COVERAGE_MODULATION_MODE_NV
+endif::VK_NV_framebuffer_mixed_samples[]
+ifndef::VK_NV_framebuffer_mixed_samples[]
+    the dynamic state added by `apiext:VK_NV_framebuffer_mixed_samples`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_framebuffer_mixed_samples`
+    is not supported.
+endif::VK_NV_framebuffer_mixed_samples[]
   * [[features-extendedDynamicState3CoverageModulationTableEnable]]
     pname:extendedDynamicState3CoverageModulationTableEnable indicates that
-    the implementation supports the following dynamic state:
+    the implementation supports
+ifdef::VK_NV_framebuffer_mixed_samples[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_COVERAGE_MODULATION_TABLE_ENABLE_NV
+endif::VK_NV_framebuffer_mixed_samples[]
+ifndef::VK_NV_framebuffer_mixed_samples[]
+    the dynamic state added by `apiext:VK_NV_framebuffer_mixed_samples`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_framebuffer_mixed_samples`
+    is not supported.
+endif::VK_NV_framebuffer_mixed_samples[]
   * [[features-extendedDynamicState3CoverageModulationTable]]
     pname:extendedDynamicState3CoverageModulationTable indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_NV_framebuffer_mixed_samples[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_COVERAGE_MODULATION_TABLE_NV
+endif::VK_NV_framebuffer_mixed_samples[]
+ifndef::VK_NV_framebuffer_mixed_samples[]
+    the dynamic state added by `apiext:VK_NV_framebuffer_mixed_samples`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_framebuffer_mixed_samples`
+    is not supported.
+endif::VK_NV_framebuffer_mixed_samples[]
   * [[features-extendedDynamicState3CoverageReductionMode]]
     pname:extendedDynamicState3CoverageReductionMode indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_NV_coverage_reduction_mode[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_COVERAGE_REDUCTION_MODE_NV
+endif::VK_NV_coverage_reduction_mode[]
+ifndef::VK_NV_coverage_reduction_mode[]
+    the dynamic state added by `apiext:VK_NV_coverage_reduction_mode`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_coverage_reduction_mode` is
+    not supported.
+endif::VK_NV_coverage_reduction_mode[]
   * [[features-extendedDynamicState3RepresentativeFragmentTestEnable]]
     pname:extendedDynamicState3RepresentativeFragmentTestEnable indicates
-    that the implementation supports the following dynamic state:
+    that the implementation supports
+ifdef::VK_NV_representative_fragment_test[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_REPRESENTATIVE_FRAGMENT_TEST_ENABLE_NV
+endif::VK_NV_representative_fragment_test[]
+ifndef::VK_NV_representative_fragment_test[]
+    the dynamic state added by `apiext:VK_NV_representative_fragment_test`.
+    It must: be ename:VK_FALSE if
+    `apiext:VK_NV_representative_fragment_test` is not supported.
+endif::VK_NV_representative_fragment_test[]
   * [[features-extendedDynamicState3ShadingRateImageEnable]]
     pname:extendedDynamicState3ShadingRateImageEnable indicates that the
-    implementation supports the following dynamic state:
+    implementation supports
+ifdef::VK_NV_shading_rate_image[]
+    the following dynamic state:
   ** ename:VK_DYNAMIC_STATE_SHADING_RATE_IMAGE_ENABLE_NV
+endif::VK_NV_shading_rate_image[]
+ifndef::VK_NV_shading_rate_image[]
+    the dynamic state added by `apiext:VK_NV_shading_rate_image`.
+    It must: be ename:VK_FALSE if `apiext:VK_NV_shading_rate_image` is not
+    supported.
+endif::VK_NV_shading_rate_image[]
 
 :refpage: VkPhysicalDeviceExtendedDynamicState3FeaturesEXT
 include::{chapters}/features.adoc[tag=features]
@@ -5014,7 +5226,7 @@ include::{generated}/validity/structs/VkPhysicalDeviceDeviceGeneratedCommandsCom
 endif::VK_NV_device_generated_commands_compute[]
 
 ifdef::VK_EXT_device_generated_commands[]
-[open,refpage='VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT',desc='Structure describing the device-generated compute features that can be supported by an implementation',type='structs']
+[open,refpage='VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT',desc='Structure describing the device-generated commands features that can be supported by an implementation',type='structs']
 --
 The sname:VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT structure is
 defined as:
@@ -5286,6 +5498,32 @@ include::{generated}/validity/structs/VkPhysicalDevicePrivateDataFeatures.adoc[]
 --
 endif::VK_BASE_VERSION_1_3,VK_EXT_private_data[]
 
+ifdef::VK_NV_private_data_base_handle[]
+[open,refpage='VkPhysicalDevicePrivateDataBaseHandleFeaturesNV',desc='Structure describing private data base handle features that can be supported by an implementation',type='structs']
+--
+The sname:VkPhysicalDevicePrivateDataBaseHandleFeaturesNV structure is
+defined as:
+
+include::{generated}/api/structs/VkPhysicalDevicePrivateDataBaseHandleFeaturesNV.adoc[]
+
+This structure describes the following feature:
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * [[features-privateDataBaseHandle]] pname:privateDataBaseHandle indicates
+    that the implementation supports querying its base handle for any
+    device-level object by creating a slink:VkPrivateDataSlot with
+    ename:VK_PRIVATE_DATA_SLOT_CREATE_BASE_OBJECT_HANDLE_BIT_NV and calling
+    fname:vkGetPrivateData.
+
+:refpage: VkPhysicalDevicePrivateDataBaseHandleFeaturesNV
+include::{chapters}/features.adoc[tag=features]
+
+include::{generated}/validity/structs/VkPhysicalDevicePrivateDataBaseHandleFeaturesNV.adoc[]
+--
+endif::VK_NV_private_data_base_handle[]
+
 ifdef::VK_KHR_shader_subgroup_uniform_control_flow[]
 [open,refpage='VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR',desc='Structure describing support for shader subgroup uniform control flow by an implementation',type='structs']
 --
@@ -5302,7 +5540,7 @@ This structure describes the following feature:
   * [[features-shaderSubgroupUniformControlFlow]]
     pname:shaderSubgroupUniformControlFlow specifies whether the
     implementation supports the shader execution mode
-    code:SubgroupUniformControlFlowKHR
+    code:SubgroupUniformControlFlowKHR.
 
 :refpage: VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR
 include::{chapters}/features.adoc[tag=features]
@@ -6041,7 +6279,7 @@ include::{generated}/validity/structs/VkPhysicalDeviceFragmentShadingRateEnumsFe
 endif::VK_NV_fragment_shading_rate_enums[]
 
 ifdef::VK_KHR_shader_untyped_pointers[]
-[open,refpage='VkPhysicalDeviceShaderUntypedPointersFeaturesKHR', desc='Structure describing support for untyped pointers in shader by an implementation',type='structs']
+[open,refpage='VkPhysicalDeviceShaderUntypedPointersFeaturesKHR', desc='Structure describing support for untyped pointers in shaders by an implementation',type='structs']
 --
 The sname:VkPhysicalDeviceShaderUntypedPointersFeaturesKHR structure is
 defined as:
@@ -6165,7 +6403,7 @@ ifdef::VK_BASE_VERSION_1_3[]
 [NOTE]
 ====
 Although the formats defined by the `apiext:VK_EXT_ycbcr_2plane_444_formats`
-were promoted to Vulkan 1.3 as optional formats, the
+extension were promoted to Vulkan 1.3 as optional formats, the
 slink:VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT structure was not
 promoted to Vulkan 1.3.
 ====
@@ -6322,7 +6560,7 @@ This structure describes the following features:
     structure.
   * [[features-descriptorBufferTensorDescriptors]]
     pname:descriptorBufferTensorDescriptors indicates that the
-    implementation supports putthing shader-accessible tensor descriptors
+    implementation supports putting shader-accessible tensor descriptors
     directly in memory.
 
 :refpage: VkPhysicalDeviceDescriptorBufferTensorFeaturesARM
@@ -6721,7 +6959,7 @@ ifndef::VK_KHR_video_decode_queue,VK_KHR_video_encode_queue[]
 endif::VK_KHR_video_decode_queue,VK_KHR_video_encode_queue[]
 ifdef::VK_KHR_video_decode_queue,VK_KHR_video_encode_queue[]
     specifies whether ename:VK_IMAGE_LAYOUT_GENERAL can be used in place of
-    any of the following image layouts with no loss in efficiency.
+    any of the following image layouts with no loss in efficiency:
 ifdef::VK_KHR_video_decode_queue[]
   ** ename:VK_IMAGE_LAYOUT_VIDEO_DECODE_DST_KHR
   ** ename:VK_IMAGE_LAYOUT_VIDEO_DECODE_SRC_KHR
@@ -7037,7 +7275,7 @@ ifndef::VK_BASE_VERSION_1_4[:anchor-prefix:]
 // tag::VK_KHR_maintenance6-features[]
   * [[{anchor-prefix}features-maintenance6]] pname:maintenance6 indicates
     that the implementation supports the following:
-  ** dlink:VK_NULL_HANDLE can: be used when binding an index buffer
+  ** dlink:VK_NULL_HANDLE can: be used when binding an index buffer.
   ** slink:VkBindMemoryStatus can: be included in the pname:pNext chain of
      the slink:VkBindBufferMemoryInfo and slink:VkBindImageMemoryInfo
      structures, enabling applications to retrieve elink:VkResult values for
@@ -7048,9 +7286,8 @@ ifndef::VK_BASE_VERSION_1_4[:anchor-prefix:]
      the pname:layerCount member of pname:subresourceRange is greater than
      `1`.
   ** slink:VkPhysicalDeviceMaintenance6Properties::pname:maxCombinedImageSamplerDescriptorCount
-     property which indicates the maximum descriptor size required for any
-     <<formats-requiring-sampler-ycbcr-conversion, format that requires a
-     sampler {YCbCr} conversion>> supported by the implementation.
+     property which indicates the maximum number of descriptors required for
+     sampled images with <<samplers-YCbCr-conversion,{YCbCr} conversion>>.
   ** A
      slink:VkPhysicalDeviceMaintenance6Properties::pname:fragmentShadingRateClampCombinerInputs
      property which indicates whether the implementation clamps the inputs
@@ -7093,12 +7330,12 @@ This structure describes the following feature:
   ** New limits which indicate the maximum total count of dynamic uniform
      buffers and dynamic storage buffers that can: be included in a pipeline
      layout.
-  ** 32-bit timestamp queries must: wrap on overflow
+  ** 32-bit timestamp queries must: wrap on overflow.
   ** A property that indicates whether a fragment shading rate attachment
      can have a size that is too small to cover a specified render area.
   ** A property that indicates support for writing to one aspect of a
      depth/stencil attachment without performing a read-modify-write
-     operation on the other aspect
+     operation on the other aspect.
 
 :refpage: VkPhysicalDeviceMaintenance7FeaturesKHR
 include::{chapters}/features.adoc[tag=features]
@@ -7165,15 +7402,16 @@ This structure describes the following feature:
      pname:defaultVertexAttributeValue>> property.
   ** A new
      elink:VkQueryPoolCreateFlagBits::ename:VK_QUERY_POOL_CREATE_RESET_BIT_KHR
-     flag can: be used to initialize all queries in query pool to the reset
-     state on creation.
+     flag can: be used to initialize all queries in the query pool to the
+     reset state on creation.
 ifdef::VK_BASE_VERSION_1_3,VK_KHR_synchronization2[]
   ** flink:vkCmdSetEvent2 may: not provide a dependency other than the event
      src stage mask.
 endif::VK_BASE_VERSION_1_3,VK_KHR_synchronization2[]
   ** The effects of image memory barriers and image layout transitions on 3D
      images created with ename:VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT are
-     limited to only those slices specified in sname:VkImageSubresourceRange
+     limited to only those slices specified in
+     sname:VkImageSubresourceRange.
   ** A device can: be created with no queues.
      This can be used for compiling pipelines or shaders for the purpose of
      filling pipeline caches.
@@ -7277,6 +7515,34 @@ include::{chapters}/features.adoc[tag=features]
 include::{generated}/validity/structs/VkPhysicalDeviceMaintenance11FeaturesKHR.adoc[]
 --
 endif::VK_KHR_maintenance11[]
+
+ifdef::VK_KHR_maintenance12[]
+[open,refpage='VkPhysicalDeviceMaintenance12FeaturesKHR',desc='Structure describing whether the implementation supports maintenance12 functionality',type='structs']
+--
+The sname:VkPhysicalDeviceMaintenance12FeaturesKHR structure is defined as:
+
+include::{generated}/api/structs/VkPhysicalDeviceMaintenance12FeaturesKHR.adoc[]
+
+This structure describes the following feature:
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * [[features-maintenance12]] pname:maintenance12 indicates that the
+    implementation supports the following:
+  ** Non-uniform indexing of values within a variable with a
+     code:PushConstant storage class.
+  ** Single-aspected depth/stencil blits and resolves
+  ** A dedicated limit for input attachment indices
+  ** sname:VkDeviceQueueCreateInfo::pname:pQueuePriorities is allowed to be
+     `NULL`
+
+:refpage: VkPhysicalDeviceMaintenance12FeaturesKHR
+include::{chapters}/features.adoc[tag=features]
+
+include::{generated}/validity/structs/VkPhysicalDeviceMaintenance12FeaturesKHR.adoc[]
+--
+endif::VK_KHR_maintenance12[]
 
 ifdef::VK_GRAPHICS_VERSION_1_3,VK_KHR_dynamic_rendering[]
 [open,refpage='VkPhysicalDeviceDynamicRenderingFeatures',desc='Structure indicating support for dynamic render pass instances',type='structs']
@@ -7508,7 +7774,7 @@ This structure describes the following feature:
     structure.
   * [[features-linearColorAttachment]] pname:linearColorAttachment indicates
     whether the implementation supports renderable
-    <<glossary-linear-color-attachment, Linear Color Attachment>>
+    <<glossary-linear-color-attachment, Linear Color Attachment>>.
 
 :refpage: VkPhysicalDeviceLinearColorAttachmentFeaturesNV
 include::{chapters}/features.adoc[tag=features]
@@ -8220,14 +8486,13 @@ This structure describes the following features:
     vendor-specific external tools.
   * [[features-deviceFaultReportMasked]] pname:deviceFaultReportMasked
     indicates that the implementation supports masked faults in normal
-    operation (ie.
-    automatically recovered by the driver internally without the application
-    receiving a ename:VK_ERROR_DEVICE_LOST error) which may: be reported via
-    this extension [.bold]#even if they did not# result in a
+    operation (i.e. automatically recovered by the driver internally without
+    the application receiving a ename:VK_ERROR_DEVICE_LOST error) which may:
+    be reported via this extension [.bold]#even if they did not# result in a
     ename:VK_ERROR_DEVICE_LOST condition being returned to the application.
   * [[features-deviceFaultDeviceLostOnMasked]]
     pname:deviceFaultDeviceLostOnMasked indicates that the implementation
-    supports returning ename:VK_ERROR_DEVICE_LOST for faults that would be
+    supports returning ename:VK_ERROR_DEVICE_LOST for faults that would
     normally be masked.
 
 In exceptional circumstances, some implementations may: mask faults and
@@ -8244,13 +8509,17 @@ include::{generated}/validity/structs/VkPhysicalDeviceFaultFeaturesKHR.adoc[]
 --
 endif::VK_KHR_device_fault[]
 
-ifdef::VK_EXT_pipeline_library_group_handles[]
-[open,refpage='VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT',desc='Structure describing whether querying shader group handles from a pipeline library is supported by the implementation',type='structs']
+ifdef::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
+[open,refpage='VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR',desc='Structure describing whether querying shader group handles from a pipeline library is supported by the implementation',type='structs']
 --
-The sname:VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT structure
+The sname:VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR structure
 is defined as:
 
+include::{generated}/api/structs/VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR.adoc[]
+
+ifdef::VK_EXT_pipeline_library_group_handles[]
 include::{generated}/api/structs/VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT.adoc[]
+endif::VK_EXT_pipeline_library_group_handles[]
 
 This structure describes the following features:
 
@@ -8260,12 +8529,12 @@ This structure describes the following features:
     library, and guarantees bitwise identical group handles for such
     libraries when linked into other pipelines.
 
-:refpage: VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT
+:refpage: VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR
 include::{chapters}/features.adoc[tag=features]
 
-include::{generated}/validity/structs/VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT.adoc[]
+include::{generated}/validity/structs/VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesKHR.adoc[]
 --
-endif::VK_EXT_pipeline_library_group_handles[]
+endif::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
 
 ifdef::VK_EXT_shader_object[]
 [open,refpage='VkPhysicalDeviceShaderObjectFeaturesEXT',desc='Structure describing whether shader objects can be supported by an implementation',type='structs']
@@ -8302,7 +8571,7 @@ describe the following features:
   * [[features-shaderTensorAccess]] pname:shaderTensorAccess indicates
     whether shader modules can: declare the code:TensorsARM capability.
   * [[features-shaderStorageTensorArrayDynamicIndexing]]
-    pname:shaderStorageBufferArrayDynamicIndexing indicates whether arrays
+    pname:shaderStorageTensorArrayDynamicIndexing indicates whether arrays
     of storage tensors can: be indexed by dynamically uniform integer
     expressions in shader code.
     If this feature is not enabled, resources with a descriptor type of
@@ -8655,7 +8924,7 @@ include::{generated}/api/structs/VkPhysicalDeviceClusterCullingShaderVrsFeatures
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * [[features-clusterShadingRate]] pname:clusterShadingRate specifies
-    whether per-cluster shading rates is supported.
+    whether per-cluster shading rates are supported.
 
 include::{generated}/validity/structs/VkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI.adoc[]
 --
@@ -8681,8 +8950,31 @@ include::{generated}/validity/structs/VkPhysicalDeviceHdrVividFeaturesHUAWEI.ado
 --
 endif::VK_HUAWEI_hdr_vivid[]
 
+ifdef::VK_GOOGLE_hdr_smpte_st_209450_metadata[]
+
+[open,refpage='VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE',desc='Structure describing whether SMPTE ST 2094-50 metadata is supported',type='structs']
+--
+The sname:VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE structure is
+defined as:
+
+include::{generated}/api/structs/VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE.adoc[]
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * [[features-hdrSmpteSt209450]] pname:hdrSmpteSt209450 specifies whether
+    SMPTE ST 2094-50 metadata is supported.
+
+:refpage: VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE
+include::{chapters}/features.adoc[tag=features]
+
+include::{generated}/validity/structs/VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE.adoc[]
+--
+
+endif::VK_GOOGLE_hdr_smpte_st_209450_metadata[]
+
 ifdef::VK_AMDX_shader_enqueue[]
-[open,refpage='VkPhysicalDeviceShaderEnqueueFeaturesAMDX',desc='Structure describing whether shader enqueue within execution graphs are supported by the implementation',type='structs']
+[open,refpage='VkPhysicalDeviceShaderEnqueueFeaturesAMDX',desc='Structure describing whether shader enqueue within execution graphs is supported by the implementation',type='structs']
 --
 The sname:VkPhysicalDeviceShaderEnqueueFeaturesAMDX structure is defined as:
 
@@ -8862,9 +9154,9 @@ This structure describes the following feature:
     structure.
   * [[features-shaderMaximalReconvergence]] pname:shaderMaximalReconvergence
     specifies whether the implementation supports the shader execution mode
-    code:MaximallyReconvergesKHR
+    code:MaximallyReconvergesKHR.
 
-:refpage: VkPhysicalDevicePrivateDataFeaturesEXT
+:refpage: VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR
 include::{chapters}/features.adoc[tag=features]
 
 include::{generated}/validity/structs/VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR.adoc[]
@@ -9153,7 +9445,7 @@ include::{generated}/validity/structs/VkPhysicalDeviceShaderQuadControlFeaturesK
 endif::VK_KHR_shader_quad_control[]
 
 ifdef::VK_KHR_shader_bfloat16[]
-[open,refpage='VkPhysicalDeviceShaderBfloat16FeaturesKHR',desc='Structure describing bfloat16 features that can be supported by the implementation',type='structs']
+[open,refpage='VkPhysicalDeviceShaderBfloat16FeaturesKHR',desc='Structure describing bfloat16 features that can be supported by an implementation',type='structs']
 --
 The sname:VkPhysicalDeviceShaderBfloat16FeaturesKHR structure is defined as:
 
@@ -9322,7 +9614,7 @@ This structure describes the following feature:
     structure.
   * [[features-imageAlignmentControl]] pname:imageAlignmentControl specifies
     that slink:VkImageAlignmentControlCreateInfoMESA can: be chained in
-    slink:VkImageCreateInfo
+    slink:VkImageCreateInfo.
 
 :refpage: VkPhysicalDeviceImageAlignmentControlFeaturesMESA
 include::{chapters}/features.adoc[tag=features]
@@ -9564,7 +9856,7 @@ include::{generated}/api/structs/VkPhysicalDevicePrimitiveRestartIndexFeaturesEX
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * [[features-primitiveRestartIndex]] pname:primitiveRestartIndex specifies
-    whether the index for primitive restart can be set
+    whether the index for primitive restart can be set.
 
 :refpage: VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT
 include::{chapters}/features.adoc[tag=features]
@@ -9633,7 +9925,7 @@ include::{generated}/validity/structs/VkPhysicalDeviceDataGraphModelFeaturesQCOM
 endif::VK_QCOM_data_graph_model[]
 
 ifdef::VK_EXT_shader_float8[]
-[open,refpage='VkPhysicalDeviceShaderFloat8FeaturesEXT',desc='Structure describing float8 features that can be supported by the implementation',type='structs']
+[open,refpage='VkPhysicalDeviceShaderFloat8FeaturesEXT',desc='Structure describing float8 features that can be supported by an implementation',type='structs']
 --
 The sname:VkPhysicalDeviceShaderFloat8FeaturesEXT structure is defined as:
 
@@ -9957,6 +10249,31 @@ include::{chapters}/features.adoc[tag=features]
 
 include::{generated}/validity/structs/VkPhysicalDeviceDeviceAddressCommandsFeaturesKHR.adoc[]
 --
+
+ifdef::VK_EXT_vertex_address_binding_unrestricted[]
+[open,refpage='VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT',desc='Structure describing support for unrestricted vertex address binding',type='structs']
+--
+The sname:VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT
+structure is defined as:
+
+include::{generated}/api/structs/VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT.adoc[]
+
+This structure describes the following feature:
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * [[features-vertexAddressBindingUnrestricted]]
+    pname:vertexAddressBindingUnrestricted specifies whether the
+    implementation supports using flink:vkCmdBindVertexBuffers3KHR to bind
+    vertex buffer addresses without bounds checking.
+
+:refpage: VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT
+include::{chapters}/features.adoc[tag=features]
+
+include::{generated}/validity/structs/VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT.adoc[]
+--
+endif::VK_EXT_vertex_address_binding_unrestricted[]
 endif::VK_KHR_device_address_commands[]
 
 
@@ -9975,7 +10292,7 @@ This structure describes the following feature:
     structure.
   * [[features-shaderConstantData]] pname:shaderConstantData specifies
     whether the implementation supports SPIR-V modules that use the
-    code:VK_KHR_shader_constant_data extension.
+    code:SPV_KHR_constant_data extension.
 
 :refpage: VkPhysicalDeviceShaderConstantDataFeaturesKHR
 include::{chapters}/features.adoc[tag=features]
@@ -10052,8 +10369,32 @@ include::{generated}/validity/structs/VkPhysicalDeviceDataGraphNeuralAccelerator
 --
 endif::VK_ARM_data_graph_neural_accelerator_statistics[]
 
+ifdef::VK_EXT_image_tiling_control[]
+[open,refpage='VkPhysicalDeviceImageTilingControlFeaturesEXT', desc='Structure describing features supported by VK_EXT_image_tiling_control',type='structs']
+--
+The sname:VkPhysicalDeviceImageTilingControlFeaturesEXT structure is defined
+as:
+
+include::{generated}/api/structs/VkPhysicalDeviceImageTilingControlFeaturesEXT.adoc[]
+
+This structure describes the following feature:
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * [[features-imageTilingControl]] pname:imageTilingControl indicates that
+    the implementation supports control of optimal tiling arrangements at
+    image creation time.
+
+:refpage: VkPhysicalDeviceImageTilingControlFeaturesEXT
+include::{chapters}/features.adoc[tag=features]
+
+include::{generated}/validity/structs/VkPhysicalDeviceImageTilingControlFeaturesEXT.adoc[]
+--
+endif::VK_EXT_image_tiling_control[]
+
 ifdef::VK_EXT_shader_ocp_microscaling_types[]
-[open,refpage='VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT',desc='Structure describing OCP microscaling types features that can be supported by the implementation',type='structs']
+[open,refpage='VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT',desc='Structure describing OCP microscaling types features that can be supported by an implementation',type='structs']
 --
 The sname:VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT structure is
 defined as:
@@ -10083,6 +10424,55 @@ include::{chapters}/features.adoc[tag=features]
 include::{generated}/validity/structs/VkPhysicalDeviceShaderOCPMicroscalingTypesFeaturesEXT.adoc[]
 --
 endif::VK_EXT_shader_ocp_microscaling_types[]
+
+ifdef::VK_VALVE_buffer_device_address_allocation_alignment[]
+[open,refpage='VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE',desc='Structure describing support for alignment request on buffer device addresses',type='structs']
+--
+The
+sname:VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE
+structure is defined as:
+
+include::{generated}/api/structs/VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE.adoc[]
+
+This structure describes the following features:
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * [[features-bufferDeviceAddressAllocationAlignment]]
+    pname:bufferDeviceAddressAllocationAlignment indicates whether the
+    implementation supports requesting a minimum alignment for buffer device
+    addresses when allocating memory or creating sparse buffers.
+
+:refpage: VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE
+include::{chapters}/features.adoc[tag=features]
+
+include::{generated}/validity/structs/VkPhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE.adoc[]
+--
+endif::VK_VALVE_buffer_device_address_allocation_alignment[]
+
+ifdef::VK_ARM_cooperative_matrix_layouts[]
+[open,refpage='VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM',desc='Structure describing whether ARM cooperative matrix memory layouts are supported',type='structs']
+--
+The sname:VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM structure is
+defined as:
+
+include::{generated}/api/structs/VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM.adoc[]
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * [[features-cooperativeMatrixArmLayouts]]
+    pname:cooperativeMatrixArmLayouts specifies whether shader modules can:
+    declare the <<spirvenv-capabilities-table-CooperativeMatrixLayoutsARM,
+    code:CooperativeMatrixLayoutsARM>> capability.
+
+:refpage: VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM
+include::{chapters}/features.adoc[tag=features]
+
+include::{generated}/validity/structs/VkPhysicalDeviceCooperativeMatrixLayoutsFeaturesARM.adoc[]
+--
+endif::VK_ARM_cooperative_matrix_layouts[]
 
 [[features-requirements]]
 == Feature Requirements

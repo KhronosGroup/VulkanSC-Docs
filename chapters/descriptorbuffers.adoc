@@ -234,12 +234,35 @@ ifdef::VK_COMPUTE_VERSION_1_1,VK_KHR_sampler_ycbcr_conversion[]
     ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER and
     pname:pDescriptorInfo->data.pCombinedImageSampler has an pname:imageView
     member that was created with a sname:VkSamplerYcbcrConversionInfo
-    structure in its pname:pNext chain, pname:dataSize must: equal the size
-    of
+    structure
+ifdef::VK_ANDROID_external_memory_android_hardware_buffer[]
+ifdef::VK_COMPUTE_VERSION_1_4,VK_KHR_maintenance6[]
+    without an
+    <<memory-external-android-hardware-buffer-external-formats,Android
+    external format>>
+endif::VK_COMPUTE_VERSION_1_4,VK_KHR_maintenance6[]
+endif::VK_ANDROID_external_memory_android_hardware_buffer[]
+    in its pname:pNext chain, pname:dataSize must: equal the size of
     slink:VkPhysicalDeviceDescriptorBufferPropertiesEXT::pname:combinedImageSamplerDescriptorSize
     times
     slink:VkSamplerYcbcrConversionImageFormatProperties::pname:combinedImageSamplerDescriptorCount
 endif::VK_COMPUTE_VERSION_1_1,VK_KHR_sampler_ycbcr_conversion[]
+ifdef::VK_ANDROID_external_memory_android_hardware_buffer[]
+ifdef::VK_COMPUTE_VERSION_1_4,VK_KHR_maintenance6[]
+  * [[VUID-vkGetDescriptorEXT-pDescriptorInfo-12521]]
+    If pname:pDescriptorInfo->type is
+    ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER and
+    pname:pDescriptorInfo->data.pCombinedImageSampler has an pname:imageView
+    member that was created with a sname:VkSamplerYcbcrConversionInfo
+    structure with an
+    <<memory-external-android-hardware-buffer-external-formats,Android
+    external format>> in its pname:pNext chain, pname:dataSize must: equal
+    the size of
+    slink:VkPhysicalDeviceDescriptorBufferPropertiesEXT::pname:combinedImageSamplerDescriptorSize
+    times
+    slink:VkPhysicalDeviceMaintenance6Properties::pname:maxCombinedImageSamplerDescriptorCount
+endif::VK_COMPUTE_VERSION_1_4,VK_KHR_maintenance6[]
+endif::VK_ANDROID_external_memory_android_hardware_buffer[]
   * [[VUID-vkGetDescriptorEXT-pDescriptorInfo-09507]]
     If pname:pDescriptorInfo->type is
     ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER and it has a
@@ -295,21 +318,21 @@ include::{generated}/api/structs/VkDescriptorGetInfoEXT.adoc[]
     pname:device, or dlink:VK_NULL_HANDLE
   * [[VUID-VkDescriptorGetInfoEXT-type-09427]]
     If pname:type is ename:VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER,
-    pname:pUniformBuffer is not `NULL` , the number of texel buffer elements
-    given by [eq]#({lfloor}pname:pUniformBuffer->range / (texel block
-    size){rfloor} {times} (texels per block))# where texel block size and
-    texels per block are as defined in the <<formats-compatibility,
-    Compatible Formats>> table for pname:pUniformBuffer->format, must: be
-    less than or equal to
+    pname:pUniformTexelBuffer is not `NULL`, the number of texel buffer
+    elements given by [eq]#({lfloor}pname:pUniformTexelBuffer->range /
+    (texel block size){rfloor} {times} (texels per block))# where texel
+    block size and texels per block are as defined in the
+    <<formats-compatibility, Compatible Formats>> table for
+    pname:pUniformTexelBuffer->format, must: be less than or equal to
     sname:VkPhysicalDeviceLimits::pname:maxTexelBufferElements
   * [[VUID-VkDescriptorGetInfoEXT-type-09428]]
     If pname:type is ename:VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER,
-    pname:pStorageBuffer is not `NULL` , the number of texel buffer elements
-    given by [eq]#({lfloor}pname:pStorageBuffer->range / (texel block
-    size){rfloor} {times} (texels per block))# where texel block size and
-    texels per block are as defined in the <<formats-compatibility,
-    Compatible Formats>> table for pname:pStorageBuffer->format, must: be
-    less than or equal to
+    pname:pStorageTexelBuffer is not `NULL`, the number of texel buffer
+    elements given by [eq]#({lfloor}pname:pStorageTexelBuffer->range /
+    (texel block size){rfloor} {times} (texels per block))# where texel
+    block size and texels per block are as defined in the
+    <<formats-compatibility, Compatible Formats>> table for
+    pname:pStorageTexelBuffer->format, must: be less than or equal to
     sname:VkPhysicalDeviceLimits::pname:maxTexelBufferElements
 ifdef::VK_KHR_acceleration_structure[]
   * [[VUID-VkDescriptorGetInfoEXT-type-08028]]
@@ -400,6 +423,20 @@ endif::VK_ARM_tensors[]
     pname:pStorageTexelBuffer->address must: be a multiple of the effective
     alignment requirement as determined by
     <<limits-minTexelBufferOffsetAlignment,pname:minTexelBufferOffsetAlignment>>
+  * [[VUID-VkDescriptorGetInfoEXT-type-12492]]
+    If pname:type is ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER and
+    pname:pUniformBuffer->address is not 0, pname:pUniformBuffer->range
+    must: be less than or equal to <<limits-maxUniformBufferRange,
+    pname:maxUniformBufferRange>>
+  * [[VUID-VkDescriptorGetInfoEXT-type-12493]]
+    If pname:type is ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+ifdef::VK_EXT_shader_64bit_indexing[]
+    the <<features-shader64BitIndexing, pname:shader64BitIndexing>> feature
+    is not enabled,
+endif::VK_EXT_shader_64bit_indexing[]
+    and pname:pStorageBuffer->address is not 0, pname:pStorageBuffer->range
+    must: be less than or equal to <<limits-maxStorageBufferRange,
+    pname:maxStorageBufferRange>>
 ****
 
 include::{generated}/validity/structs/VkDescriptorGetInfoEXT.adoc[]
@@ -742,8 +779,8 @@ ifdef::VK_ARM_data_graph[]
     For all elements of pname:pBindingInfos, the buffer from which
     pname:address was queried must: have been created with the
     ename:VK_BUFFER_USAGE_2_DATA_GRAPH_FOREIGN_DESCRIPTOR_BIT_ARM usage flag
-    set if the command pool from which pname:commandBuffer was allocated
-    from was created with any element of
+    set if the command pool from which pname:commandBuffer was allocated was
+    created with any element of
     slink:VkDataGraphProcessingEngineCreateInfoARM::pname:pProcessingEngines
     with pname:isForeign set to ename:VK_TRUE
 endif::VK_ARM_data_graph[]
@@ -1006,14 +1043,14 @@ include::{generated}/api/structs/VkSetDescriptorBufferOffsetsInfoEXT.adoc[]
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * pname:stageFlags is a bitmask of elink:VkShaderStageFlagBits specifying
-    the shader stages the descriptor sets will be bound to
+    the shader stages the descriptor sets will be bound to.
   * pname:layout is a slink:VkPipelineLayout object used to program the
     bindings.
 ifdef::VK_NV_per_stage_descriptor_set[]
     If the <<features-dynamicPipelineLayout, pname:dynamicPipelineLayout>>
     feature is enabled, pname:layout can: be dlink:VK_NULL_HANDLE and the
     layout must: be specified by chaining slink:VkPipelineLayoutCreateInfo
-    structure off the pname:pNext
+    structure off the pname:pNext.
 endif::VK_NV_per_stage_descriptor_set[]
   * pname:firstSet is the number of the first set to be bound.
   * pname:setCount is the number of elements in the pname:pBufferIndices and
@@ -1136,7 +1173,7 @@ ifdef::VK_NV_per_stage_descriptor_set[]
     If the <<features-dynamicPipelineLayout, pname:dynamicPipelineLayout>>
     feature is enabled, pname:layout can: be dlink:VK_NULL_HANDLE and the
     layout must: be specified by chaining slink:VkPipelineLayoutCreateInfo
-    structure off the pname:pNext
+    structure off the pname:pNext.
 endif::VK_NV_per_stage_descriptor_set[]
   * pname:set is the number of the set to be bound.
 
@@ -1577,8 +1614,9 @@ include::{generated}/api/protos/vkGetTensorOpaqueCaptureDescriptorDataARM.adoc[]
 .Valid Usage
 ****
   * [[VUID-vkGetTensorOpaqueCaptureDescriptorDataARM-descriptorBufferCaptureReplay-09702]]
-    The <<features-descriptorBuffer, pname:descriptorBufferCaptureReplay>>
-    and <<features-descriptorBufferTensorDescriptors,
+    The <<features-descriptorBufferCaptureReplay,
+    pname:descriptorBufferCaptureReplay>> and
+    <<features-descriptorBufferTensorDescriptors,
     pname:descriptorBufferTensorDescriptors>> features must: be enabled
   * [[VUID-vkGetTensorOpaqueCaptureDescriptorDataARM-pData-09703]]
     pname:pData must: point to a buffer that is at least
@@ -1634,8 +1672,9 @@ include::{generated}/api/protos/vkGetTensorViewOpaqueCaptureDescriptorDataARM.ad
 .Valid Usage
 ****
   * [[VUID-vkGetTensorViewOpaqueCaptureDescriptorDataARM-descriptorBufferCaptureReplay-09706]]
-    The <<features-descriptorBuffer, pname:descriptorBufferCaptureReplay>>
-    and <<features-descriptorBufferTensorDescriptors,
+    The <<features-descriptorBufferCaptureReplay,
+    pname:descriptorBufferCaptureReplay>> and
+    <<features-descriptorBufferTensorDescriptors,
     pname:descriptorBufferTensorDescriptors>> features must: be enabled
   * [[VUID-vkGetTensorViewOpaqueCaptureDescriptorDataARM-pData-09707]]
     pname:pData must: point to a buffer that is at least

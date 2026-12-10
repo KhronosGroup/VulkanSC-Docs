@@ -79,10 +79,12 @@ ifdef::VK_EXT_extended_dynamic_state3[]
     It is ignored if the pipeline is created with
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_ENABLE_EXT,
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_EQUATION_EXT, and
-    ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT dynamic states set, and
-    either ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT set or the
-    <<features-advancedBlendCoherentOperations,advancedBlendCoherentOperations>>
-    feature is not enabled.
+    ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT dynamic states
+ifndef::VK_EXT_blend_operation_advanced[set.]
+ifdef::VK_EXT_blend_operation_advanced[]
+    set, and either ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT set or
+    the `apiext:VK_EXT_blend_operation_advanced` extension not enabled.
+endif::VK_EXT_blend_operation_advanced[]
 endif::VK_EXT_extended_dynamic_state3[]
   * pname:pAttachments is a pointer to an array of
     slink:VkPipelineColorBlendAttachmentState structures defining blend
@@ -91,10 +93,12 @@ ifdef::VK_EXT_extended_dynamic_state3[]
     It is ignored if the pipeline is created with
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_ENABLE_EXT,
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_EQUATION_EXT, and
-    ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT dynamic states set, and
-    either ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT set or the
-    <<features-advancedBlendCoherentOperations,advancedBlendCoherentOperations>>
-    feature is not enabled.
+    ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT dynamic states
+ifndef::VK_EXT_blend_operation_advanced[set.]
+ifdef::VK_EXT_blend_operation_advanced[]
+    set, and either ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT set or
+    the `apiext:VK_EXT_blend_operation_advanced` extension not enabled.
+endif::VK_EXT_blend_operation_advanced[]
 endif::VK_EXT_extended_dynamic_state3[]
   * pname:blendConstants is a pointer to an array of four values used as the
     R, G, B, and A components of the blend constant that are used in
@@ -121,10 +125,16 @@ endif::VK_EXT_rasterization_order_attachment_access,VK_ARM_rasterization_order_a
   * [[VUID-VkPipelineColorBlendStateCreateInfo-pAttachments-07353]]
     If pname:attachmentCount is not `0`
 ifdef::VK_EXT_extended_dynamic_state3[]
-    , and any of ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT,
-    ename:VK_DYNAMIC_STATE_COLOR_BLEND_ENABLE_EXT,
+    , and
+ifdef::VK_EXT_blend_operation_advanced[either]
+    any of ename:VK_DYNAMIC_STATE_COLOR_BLEND_ENABLE_EXT,
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_EQUATION_EXT, or
-    ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT are not set,
+    ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT are not set
+ifdef::VK_EXT_blend_operation_advanced[]
+    , or the `apiext:VK_EXT_blend_operation_advanced` extension is enabled
+    and ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT is not set
+endif::VK_EXT_blend_operation_advanced[]
+    ,
 endif::VK_EXT_extended_dynamic_state3[]
     pname:pAttachments must: be a valid pointer to an array of
     pname:attachmentCount valid slink:VkPipelineColorBlendAttachmentState
@@ -148,7 +158,7 @@ mask of zero or more elink:VkPipelineColorBlendStateCreateFlagBits.
 endif::VK_EXT_rasterization_order_attachment_access,VK_ARM_rasterization_order_attachment_access[]
 --
 
-[open,refpage='VkPipelineColorBlendStateCreateFlagBits',desc='Bitmask specifying additional parameters of an image',type='enums']
+[open,refpage='VkPipelineColorBlendStateCreateFlagBits',desc='Bitmask specifying additional color blend state information',type='enums']
 --
 Bits which can: be set in the
 slink:VkPipelineColorBlendStateCreateInfo::pname:flags parameter are:
@@ -316,7 +326,7 @@ include::{generated}/api/protos/vkCmdSetColorBlendEnableEXT.adoc[]
   * pname:commandBuffer is the command buffer into which the command will be
     recorded.
   * pname:firstAttachment the first color attachment the color blending
-    enable applies.
+    enable applies to.
   * pname:attachmentCount the number of color blending enables in the
     pname:pColorBlendEnables array.
   * pname:pColorBlendEnables an array of booleans to indicate whether color
@@ -343,6 +353,10 @@ create the currently active pipeline.
 .Valid Usage
 ****
 include::{chapters}/commonvalidity/dynamic_state3_feature_common.adoc[]
+  * [[VUID-vkCmdSetColorBlendEnableEXT-firstAttachment-12525]]
+    The sum of pname:firstAttachment and pname:attachmentCount must: be less
+    than or equal to
+    <<limits-maxColorAttachments,pname:maxColorAttachments>>
 ****
 
 include::{generated}/validity/protos/vkCmdSetColorBlendEnableEXT.adoc[]
@@ -391,6 +405,10 @@ create the currently active pipeline.
 .Valid Usage
 ****
 include::{chapters}/commonvalidity/dynamic_state3_feature_common.adoc[]
+  * [[VUID-vkCmdSetColorBlendEquationEXT-firstAttachment-12526]]
+    The sum of pname:firstAttachment and pname:attachmentCount must: be less
+    than or equal to
+    <<limits-maxColorAttachments,pname:maxColorAttachments>>
 ****
 
 include::{generated}/validity/protos/vkCmdSetColorBlendEquationEXT.adoc[]
@@ -412,8 +430,8 @@ include::{generated}/api/structs/VkColorBlendEquationEXT.adoc[]
     determine the source factor [eq]#S~a~#.
   * pname:dstAlphaBlendFactor selects which blend factor is used to
     determine the destination factor [eq]#D~a~#.
-  * pname:alphaBlendOp selects which blend operation is use to calculate the
-    alpha values to write to the color attachment.
+  * pname:alphaBlendOp selects which blend operation is used to calculate
+    the alpha values to write to the color attachment.
 
 .Valid Usage
 ****
@@ -537,6 +555,10 @@ bits have to be enabled, or none of them.
 .Valid Usage
 ****
 include::{chapters}/commonvalidity/dynamic_state3_feature_common.adoc[]
+  * [[VUID-vkCmdSetColorWriteMaskEXT-firstAttachment-12527]]
+    The sum of pname:firstAttachment and pname:attachmentCount must: be less
+    than or equal to
+    <<limits-maxColorAttachments,pname:maxColorAttachments>>
 ****
 
 include::{generated}/validity/protos/vkCmdSetColorWriteMaskEXT.adoc[]
@@ -614,10 +636,11 @@ include::{generated}/api/protos/vkCmdSetBlendConstants.adoc[]
     <<framebuffer-blendfactors,blend factor>>.
 
 [[framebuffer-blendconstants]]
-This command sets blend constants for subsequent drawing commands when
+This command sets blend constants for subsequent drawing commands
 ifdef::VK_EXT_shader_object[when drawing using <<shaders-objects, shader objects>>, or]
-the graphics pipeline is created with ename:VK_DYNAMIC_STATE_BLEND_CONSTANTS
-set in slink:VkPipelineDynamicStateCreateInfo::pname:pDynamicStates.
+when the graphics pipeline is created with
+ename:VK_DYNAMIC_STATE_BLEND_CONSTANTS set in
+slink:VkPipelineDynamicStateCreateInfo::pname:pDynamicStates.
 Otherwise, this state is specified by the
 slink:VkPipelineColorBlendStateCreateInfo::pname:blendConstants values used
 to create the currently active pipeline.
@@ -867,6 +890,10 @@ values used to create the currently active pipeline.
 .Valid Usage
 ****
 include::{chapters}/commonvalidity/dynamic_state3_feature_common.adoc[]
+  * [[VUID-vkCmdSetColorBlendAdvancedEXT-firstAttachment-12528]]
+    The sum of pname:firstAttachment and pname:attachmentCount must: be less
+    than or equal to
+    <<limits-maxColorAttachments,pname:maxColorAttachments>>
 ****
 
 include::{generated}/validity/protos/vkCmdSetColorBlendAdvancedEXT.adoc[]
@@ -892,6 +919,9 @@ include::{generated}/api/structs/VkColorBlendAdvancedEXT.adoc[]
 
 .Valid Usage
 ****
+  * [[VUID-VkColorBlendAdvancedEXT-advancedBlendOp-12536]]
+    pname:advancedBlendOp must: be an <<framebuffer-blend-advanced,advanced
+    blend operation>>
   * [[VUID-VkColorBlendAdvancedEXT-srcPremultiplied-07505]]
     If the <<limits-advancedBlendNonPremultipliedSrcColor, non-premultiplied
     source color>> property is not supported, pname:srcPremultiplied must:
@@ -1462,7 +1492,7 @@ following pseudocode:
   }
 
   // Take the base RGB color <cbase> and override its saturation with
-  // that of the RGB color <csat>.  The override the luminosity of the
+  // that of the RGB color <csat>.  Then override the luminosity of the
   // result with that of the RGB color <clum>.
   vec3 SetLumSat(vec3 cbase, vec3 csat, vec3 clum)
   {
@@ -1689,14 +1719,14 @@ Logical operations are controlled by the pname:logicOpEnable and
 pname:logicOp members of slink:VkPipelineColorBlendStateCreateInfo.
 ifdef::VK_EXT_extended_dynamic_state3[]
 The pname:logicOpEnable state can also be controlled by
-flink:vkCmdSetLogicOpEnableEXT if graphics pipeline is created with
+flink:vkCmdSetLogicOpEnableEXT if the graphics pipeline is created with
 ename:VK_DYNAMIC_STATE_LOGIC_OP_ENABLE_EXT set in
 slink:VkPipelineDynamicStateCreateInfo::pname:pDynamicStates.
 endif::VK_EXT_extended_dynamic_state3[]
 ifdef::VK_EXT_extended_dynamic_state2[]
 The pname:logicOp state can also be controlled by flink:vkCmdSetLogicOpEXT
-if graphics pipeline is created with ename:VK_DYNAMIC_STATE_LOGIC_OP_EXT set
-in slink:VkPipelineDynamicStateCreateInfo::pname:pDynamicStates.
+if the graphics pipeline is created with ename:VK_DYNAMIC_STATE_LOGIC_OP_EXT
+set in slink:VkPipelineDynamicStateCreateInfo::pname:pDynamicStates.
 endif::VK_EXT_extended_dynamic_state2[]
 If pname:logicOpEnable is ename:VK_TRUE, then a logical operation selected
 by pname:logicOp is applied between each color attachment and the fragment's
@@ -1750,7 +1780,7 @@ table in which
 
 The result of the logical operation is then written to the color attachment
 as controlled by the component write mask, described in
-<<framebuffer-blendoperations,Blend Operations>>.
+<<framebuffer-color-write-mask,Color Write Mask>>.
 --
 
 ifdef::VK_EXT_extended_dynamic_state3,VK_EXT_shader_object[]
@@ -1930,18 +1960,24 @@ Write Mask>> as follows:
     ename:VK_TRUE
   * [[VUID-VkPipelineColorWriteCreateInfoEXT-attachmentCount-07608]]
 ifdef::VK_EXT_extended_dynamic_state3[]
-    If the pipeline is being created with
-    ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT,
+    If
+ifdef::VK_EXT_blend_operation_advanced[either]
+    the pipeline is being created with any of
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_ENABLE_EXT,
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_EQUATION_EXT, or
-    ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT dynamic states not set,
+    ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT dynamic states not set
+ifdef::VK_EXT_blend_operation_advanced[]
+    , or the `apiext:VK_EXT_blend_operation_advanced` extension is enabled
+    and ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT is not set
+endif::VK_EXT_blend_operation_advanced[]
+    ,
 endif::VK_EXT_extended_dynamic_state3[]
     pname:attachmentCount must: be equal to the pname:attachmentCount member
     of the sname:VkPipelineColorBlendStateCreateInfo structure specified
     during pipeline creation
   * [[VUID-VkPipelineColorWriteCreateInfoEXT-attachmentCount-06655]]
-    pname:attachmentCount must: be less than or equal to the
-    pname:maxColorAttachments member of sname:VkPhysicalDeviceLimits
+    pname:attachmentCount must: be less than or equal to
+    <<limits-maxColorAttachments,pname:maxColorAttachments>>
 ****
 
 include::{generated}/validity/structs/VkPipelineColorWriteCreateInfoEXT.adoc[]
@@ -1977,8 +2013,8 @@ used to create the currently active pipeline.
     The <<features-colorWriteEnable, pname:colorWriteEnable>> feature must:
     be enabled
   * [[VUID-vkCmdSetColorWriteEnableEXT-attachmentCount-06656]]
-    pname:attachmentCount must: be less than or equal to the
-    pname:maxColorAttachments member of sname:VkPhysicalDeviceLimits
+    pname:attachmentCount must: be less than or equal to
+    <<limits-maxColorAttachments,pname:maxColorAttachments>>
 ****
 
 include::{generated}/validity/protos/vkCmdSetColorWriteEnableEXT.adoc[]

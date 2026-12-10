@@ -75,7 +75,7 @@ include::{generated}/api/structs/VkAllocationCallbacks.adoc[]
 
 ifndef::VKSC_VERSION_1_0[]
 
-  * pname:pUserData is NULL or an application-defined user data pointer to
+  * pname:pUserData is `NULL` or an application-defined user data pointer to
     be interpreted by the implementation of the callbacks.
     When any of the callbacks in sname:VkAllocationCallbacks are called, the
     Vulkan implementation will pass this value as the first parameter to the
@@ -468,7 +468,7 @@ ifdef::VK_EXT_validation_cache[]
   * Allocations scoped to a sname:VkValidationCacheEXT may: be freed from
     fname:vkDestroyValidationCacheEXT.
 endif::VK_EXT_validation_cache[]
-  * Allocations scoped to a sname:VkDescriptorPool may: be freed from
+  * Allocations scoped to a sname:VkDescriptorPool may: be freed from:
   ** any command that takes the pool as a direct argument
   * Allocations scoped to a sname:VkCommandPool may: be freed from:
   ** any command that takes the pool as a direct argument
@@ -576,7 +576,7 @@ submission batch or submit call.
 Tile memory may: have different performance characteristics than non tile
 memory.
 Tile memory can: be used simultaneously by command buffers in other queues
-without invalidating each others contents.
+without invalidating each other's contents.
 Collectively, these rules define the _tile memory scope_.
 
 [NOTE]
@@ -589,8 +589,8 @@ The implementation takes care of any required saving and restoring of the
 tile memory contents.
 
 Effectively, this means that the same address in the heap in different
-queues have simultaneously different defined contents and the contents has a
-lifespan scoped to the submit or batch for that specific queues.
+queues has simultaneously different defined contents and the contents have a
+lifespan scoped to the submit or batch for that specific queue.
 ====
 endif::VK_QCOM_tile_memory_heap[]
 
@@ -697,7 +697,7 @@ must: be placed at a lower index position than *Y* if:
     implementation-specific manner)
 ifdef::VK_AMD_device_coherent_memory[]
     ; or
-  * the pname:propertyFlags members of *Y* includes
+  * the pname:propertyFlags member of *Y* includes
     ename:VK_MEMORY_PROPERTY_DEVICE_COHERENT_BIT_AMD or
     ename:VK_MEMORY_PROPERTY_DEVICE_UNCACHED_BIT_AMD and *X* does not
 endif::VK_AMD_device_coherent_memory[]
@@ -885,7 +885,7 @@ ifdef::VKSC_VERSION_1_0[]
 Many safety critical environments are required to contend with single event
 upsets (SEUs).
 It is typical for host memory to include automatic error detection (EDC) or
-correction (ECC) on platforms where this a concern.
+correction (ECC) on platforms where this is a concern.
 ename:VK_MEMORY_HEAP_SEU_SAFE_BIT is used to denote device memory heaps that
 have this protection.
 
@@ -939,7 +939,7 @@ include::{generated}/api/enums/VkMemoryPropertyFlagBits.adoc[]
     visibility>> on the host.
   * ename:VK_MEMORY_PROPERTY_HOST_CACHED_BIT bit specifies that memory
     allocated with this type is cached on the host.
-    Host memory accesses to uncached memory are slower than to cached
+    Host memory read accesses to uncached memory are slower than to cached
     memory, however uncached memory is always host coherent.
   * ename:VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT bit specifies that the
     memory type only allows device access to the memory.
@@ -997,6 +997,73 @@ As such, it is generally inadvisable to use device coherent or device
 uncached memory except when really needed.
 ====
 endif::VK_AMD_device_coherent_memory[]
+
+[NOTE]
+====
+Between the memory types which support
+ename:VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT on any particular implementation,
+there may be different properties which cater to different memory access
+patterns.
+
+ename:VK_MEMORY_PROPERTY_HOST_CACHED_BIT is expected to be used when the
+host performs any read or read-modify-write operations on the memory.
+The typical scenario for this is when data flows from device to host.
+A typical implementation of this is normal `malloc`-like memory.
+
+ename:VK_MEMORY_PROPERTY_HOST_COHERENT_BIT without
+ename:VK_MEMORY_PROPERTY_HOST_CACHED_BIT is expected for upload operations
+where data flows from host to device, for purposes of initializing resources
+or similar.
+A typical implementation of this memory type is write-combined memory which
+avoids polluting caches on the host, but has severe performance penalties if
+it is read from.
+The host is also expected to write complete cache lines for maximum
+performance.
+
+Some implementations may not support uncached memory types.
+The expectation is that applications will end up using a memory type that
+supports ename:VK_MEMORY_PROPERTY_HOST_COHERENT_BIT and
+ename:VK_MEMORY_PROPERTY_HOST_CACHED_BIT together.
+Either way, applications are expected to look for the first memory type
+which supports ename:VK_MEMORY_PROPERTY_HOST_COHERENT_BIT and use that.
+On ename:VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU with a unified memory
+architecture, ename:VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT is less of a concern
+since all memory is effectively device-local, but on
+ename:VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, there may be a distinction
+between a ename:VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT memory type which is
+additionally ename:VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT or not.
+
+On discrete GPUs, using ename:VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
+ename:VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, and
+ename:VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT together is intended for small
+uploads to device memory which is optimized for fast device access without
+the need to go through a separate copy operation.
+Also known as BAR on PCI-e platforms.
+Peak write performance may be lower than system memory, and is not
+recommended for large uploads to the device.
+Common use cases for this type may be
+ifdef::VK_EXT_descriptor_heap[]
+updating descriptors in a descriptor heap with
+flink:vkWriteResourceDescriptorsEXT and flink:vkWriteSamplerDescriptorsEXT,
+endif::VK_EXT_descriptor_heap[]
+ifdef::VK_EXT_descriptor_buffer[]
+updating descriptors in a descriptor buffer with flink:vkGetDescriptorEXT,
+endif::VK_EXT_descriptor_buffer[]
+ifdef::VK_EXT_descriptor_heap,VK_EXT_descriptor_buffer[or]
+writing uniform buffer data.
+
+Some implementations may support host visible types which are
+ename:VK_MEMORY_PROPERTY_HOST_CACHED_BIT, where some types support
+ename:VK_MEMORY_PROPERTY_HOST_COHERENT_BIT alongside CACHED, and some types
+which do not support ename:VK_MEMORY_PROPERTY_HOST_COHERENT_BIT in
+combination with CACHED.
+Unless coherency is required by the application's usage patterns, the
+ename:VK_MEMORY_PROPERTY_HOST_COHERENT_BIT supporting type is likely to be
+less optimal.
+If an application only looks for the CACHED property, it must come before
+the CACHED | COHERENT memory type in the memory types list, so this
+suggestion will be followed by default.
+====
 --
 
 [open,refpage='VkMemoryPropertyFlags',desc='Bitmask of VkMemoryPropertyFlagBits',type='flags']
@@ -1024,15 +1091,16 @@ include::{generated}/api/structs/VkPhysicalDeviceMemoryBudgetPropertiesEXT.adoc[
   * pname:heapBudget is an array of ename:VK_MAX_MEMORY_HEAPS
     basetype:VkDeviceSize values in which memory budgets are returned, with
     one element for each memory heap.
-    A heap's budget is a rough estimate of how much memory the process can:
-    allocate from that heap before allocations may: fail or cause
-    performance degradation.
-    The budget includes any currently allocated device memory.
+    A heap's budget provides a guideline for how much total memory the
+    current process can: use at any given time before allocations may: start
+    failing or causing performance degradation.
+    The values may: change based on other activity in the system that is
+    outside the scope and control of the Vulkan implementation.
   * pname:heapUsage is an array of ename:VK_MAX_MEMORY_HEAPS
     basetype:VkDeviceSize values in which memory usages are returned, with
     one element for each memory heap.
-    A heap's usage is an estimate of how much memory the process is
-    currently using in that heap.
+    A heap's usage is an estimate of how much memory the current process has
+    allocated from that heap.
 
 The values returned in this structure are not invariant.
 The pname:heapBudget and pname:heapUsage values must: be zero for array
@@ -1109,6 +1177,29 @@ mechanism would be 128-byte aligned.
 This ensures that applications can: correctly suballocate objects of
 different types (with potentially different alignment requirements) in the
 same memory object.
+ifdef::VK_VALVE_buffer_device_address_allocation_alignment[]
+If slink:VkBufferDeviceAddressAlignmentAllocateInfoVALVE is included in the
+pname:pNext chain of pname:pAllocateInfo, the allocation requirements can:
+be further increased to meet alignment requirements which are beyond the
+requirements imposed by the implementation.
+This increased alignment can: only be observed through addresses returned by
+flink:vkGetBufferDeviceAddress.
+ifdef::VK_KHR_acceleration_structure[]
+Acceleration structure alignment is outside the scope of this alignment.
+ifdef::VK_KHR_device_address_commands[]
+Such alignment can: be enforced by flink:vkCreateAccelerationStructure2KHR
+which inherits the device address verbatim.
+endif::VK_KHR_device_address_commands[]
+endif::VK_KHR_acceleration_structure[]
+ifdef::VK_KHR_external_memory_win32,VK_KHR_external_memory_fd,VK_EXT_external_memory_host,VK_ANDROID_external_memory_android_hardware_buffer,VK_FUCHSIA_external_memory,VK_NV_external_memory_sci_buf,VK_QNX_external_memory_screen_buffer,VK_EXT_external_memory_metal[]
+If the parameters define an <<memory-import-operation,import>> operation,
+and the same memory object is imported into multiple slink:VkDeviceMemory
+handles,
+slink:VkBufferDeviceAddressAlignmentAllocateInfoVALVE::pname:alignment may:
+be ignored, and the implementation may: use the alignment of an existing
+import of the same handle.
+endif::VK_KHR_external_memory_win32,VK_KHR_external_memory_fd,VK_EXT_external_memory_host,VK_ANDROID_external_memory_android_hardware_buffer,VK_FUCHSIA_external_memory,VK_NV_external_memory_sci_buf,VK_QNX_external_memory_screen_buffer,VK_EXT_external_memory_metal[]
+endif::VK_VALVE_buffer_device_address_allocation_alignment[]
 
 ifndef::VK_BASE_VERSION_1_1[]
 When memory is allocated, its contents are undefined:.
@@ -1217,7 +1308,7 @@ criteria.
 To help the operating system make good choices, the application should: set
 the appropriate memory priority with slink:VkMemoryPriorityAllocateInfoEXT
 and adjust it as necessary with flink:vkSetDeviceMemoryPriorityEXT.
-Higher priority allocations will moved to device-local memory first.
+Higher priority allocations will be moved to device-local memory first.
 
 Memory allocations made on heaps without the
 ename:VK_MEMORY_HEAP_DEVICE_LOCAL_BIT property will not be transparently
@@ -1422,56 +1513,58 @@ endif::VK_ANDROID_external_memory_android_hardware_buffer[]
 endif::VK_KHR_external_memory_win32,VK_KHR_external_memory_fd,VK_EXT_external_memory_host,VK_ANDROID_external_memory_android_hardware_buffer,VK_FUCHSIA_external_memory,VK_NV_external_memory_sci_buf,VK_QNX_external_memory_screen_buffer,VK_EXT_external_memory_metal[]
 ifdef::VK_FUCHSIA_buffer_collection[]
   * [[VUID-VkMemoryAllocateInfo-buffer-06380]]
-    If the parameters define an import operation from an
+    If the parameters define an import operation from a
     slink:VkBufferCollectionFUCHSIA, and
     slink:VkMemoryDedicatedAllocateInfo::pname:buffer is present and
-    non-NULL, slink:VkImportMemoryBufferCollectionFUCHSIA::pname:collection
-    and slink:VkImportMemoryBufferCollectionFUCHSIA::pname:index must: match
+    non-`NULL`,
+    slink:VkImportMemoryBufferCollectionFUCHSIA::pname:collection and
+    slink:VkImportMemoryBufferCollectionFUCHSIA::pname:index must: match
     slink:VkBufferCollectionBufferCreateInfoFUCHSIA::pname:collection and
     slink:VkBufferCollectionBufferCreateInfoFUCHSIA::pname:index,
     respectively, of the slink:VkBufferCollectionBufferCreateInfoFUCHSIA
     structure used to create the
     slink:VkMemoryDedicatedAllocateInfo::pname:buffer
   * [[VUID-VkMemoryAllocateInfo-image-06381]]
-    If the parameters define an import operation from an
+    If the parameters define an import operation from a
     slink:VkBufferCollectionFUCHSIA, and
     slink:VkMemoryDedicatedAllocateInfo::pname:image is present and
-    non-NULL, slink:VkImportMemoryBufferCollectionFUCHSIA::pname:collection
-    and slink:VkImportMemoryBufferCollectionFUCHSIA::pname:index must: match
+    non-`NULL`,
+    slink:VkImportMemoryBufferCollectionFUCHSIA::pname:collection and
+    slink:VkImportMemoryBufferCollectionFUCHSIA::pname:index must: match
     slink:VkBufferCollectionImageCreateInfoFUCHSIA::pname:collection and
     slink:VkBufferCollectionImageCreateInfoFUCHSIA::pname:index,
     respectively, of the slink:VkBufferCollectionImageCreateInfoFUCHSIA
     structure used to create the
     slink:VkMemoryDedicatedAllocateInfo::pname:image
   * [[VUID-VkMemoryAllocateInfo-allocationSize-06382]]
-    If the parameters define an import operation from an
+    If the parameters define an import operation from a
     slink:VkBufferCollectionFUCHSIA, pname:allocationSize must: match
     slink:VkMemoryRequirements::pname:size value retrieved by
     flink:vkGetImageMemoryRequirements or
     flink:vkGetBufferMemoryRequirements for image-based or buffer-based
     collections respectively
   * [[VUID-VkMemoryAllocateInfo-pNext-06383]]
-    If the parameters define an import operation from an
+    If the parameters define an import operation from a
     slink:VkBufferCollectionFUCHSIA, the pname:pNext chain must: include a
     slink:VkMemoryDedicatedAllocateInfo structure with either its
     pname:image or pname:buffer field set to a value other than
     dlink:VK_NULL_HANDLE
   * [[VUID-VkMemoryAllocateInfo-image-06384]]
-    If the parameters define an import operation from an
+    If the parameters define an import operation from a
     slink:VkBufferCollectionFUCHSIA and
     slink:VkMemoryDedicatedAllocateInfo::pname:image is not
     dlink:VK_NULL_HANDLE, the pname:image must: be created with a
     slink:VkBufferCollectionImageCreateInfoFUCHSIA structure chained to its
     slink:VkImageCreateInfo::pname:pNext pointer
   * [[VUID-VkMemoryAllocateInfo-buffer-06385]]
-    If the parameters define an import operation from an
+    If the parameters define an import operation from a
     slink:VkBufferCollectionFUCHSIA and
     slink:VkMemoryDedicatedAllocateInfo::pname:buffer is not
     dlink:VK_NULL_HANDLE, the pname:buffer must: be created with a
     slink:VkBufferCollectionBufferCreateInfoFUCHSIA structure chained to its
     slink:VkBufferCreateInfo::pname:pNext pointer
   * [[VUID-VkMemoryAllocateInfo-memoryTypeIndex-06386]]
-    If the parameters define an import operation from an
+    If the parameters define an import operation from a
     slink:VkBufferCollectionFUCHSIA, pname:memoryTypeIndex must: be from
     slink:VkBufferCollectionPropertiesFUCHSIA as retrieved by
     flink:vkGetBufferCollectionPropertiesFUCHSIA
@@ -1512,6 +1605,35 @@ ifdef::VK_NV_external_memory[]
     slink:VkExportMemoryWin32HandleInfoNV structure
 endif::VK_NV_external_memory[]
 endif::VK_KHR_external_memory[]
+ifdef::VK_BASE_VERSION_1_1,VK_KHR_external_memory[]
+ifdef::VK_BASE_VERSION_1_1,VK_KHR_dedicated_allocation[]
+  * [[VUID-VkMemoryAllocateInfo-pNext-12538]]
+    If the pname:pNext chain includes a slink:VkExportMemoryAllocateInfo
+    structure and a slink:VkMemoryDedicatedAllocateInfo structure with
+    pname:buffer not equal to dlink:VK_NULL_HANDLE, then for each handle
+    type in slink:VkExportMemoryAllocateInfo::pname:handleTypes,
+    flink:vkGetPhysicalDeviceExternalBufferProperties, called with that
+    handle type and with the other parameters matching those used to create
+    pname:buffer, must: report
+    ename:VK_EXTERNAL_MEMORY_FEATURE_EXPORTABLE_BIT in
+    slink:VkExternalBufferProperties::pname:externalMemoryProperties.externalMemoryFeatures,
+    and all of pname:handleTypes in
+    slink:VkExternalBufferProperties::pname:externalMemoryProperties.compatibleHandleTypes
+  * [[VUID-VkMemoryAllocateInfo-pNext-12539]]
+    If the pname:pNext chain includes a slink:VkExportMemoryAllocateInfo
+    structure and a slink:VkMemoryDedicatedAllocateInfo structure with
+    pname:image not equal to dlink:VK_NULL_HANDLE, then for each handle type
+    in slink:VkExportMemoryAllocateInfo::pname:handleTypes,
+    flink:vkGetPhysicalDeviceImageFormatProperties2, called with
+    slink:VkPhysicalDeviceExternalImageFormatInfo::pname:handleType equal to
+    that handle type and with the other parameters matching those used to
+    create pname:image, must: return ename:VK_SUCCESS, and must: report
+    ename:VK_EXTERNAL_MEMORY_FEATURE_EXPORTABLE_BIT in
+    slink:VkExternalImageFormatProperties::pname:externalMemoryProperties.externalMemoryFeatures,
+    and all of pname:handleTypes in
+    slink:VkExternalImageFormatProperties::pname:externalMemoryProperties.compatibleHandleTypes
+endif::VK_BASE_VERSION_1_1,VK_KHR_dedicated_allocation[]
+endif::VK_BASE_VERSION_1_1,VK_KHR_external_memory[]
 ifdef::VK_KHR_external_memory_win32+VK_NV_external_memory_win32[]
   * [[VUID-VkMemoryAllocateInfo-pNext-00641]]
     If the pname:pNext chain includes a
@@ -1565,6 +1687,14 @@ ifdef::VK_KHR_external_memory_fd[]
     pname:memoryTypeIndex must: be one of those returned by
     flink:vkGetMemoryFdPropertiesKHR
 endif::VK_KHR_external_memory_fd[]
+ifdef::VK_EXT_external_memory_dma_buf[]
+ifdef::VK_BASE_VERSION_1_1,VK_KHR_device_group[]
+  * [[VUID-VkMemoryAllocateInfo-None-12523]]
+    If the parameters define an import operation and the external handle
+    type is ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT, the number
+    of instances allocated must: be `1`
+endif::VK_BASE_VERSION_1_1,VK_KHR_device_group[]
+endif::VK_EXT_external_memory_dma_buf[]
 ifdef::VK_BASE_VERSION_1_1[]
   * [[VUID-VkMemoryAllocateInfo-memoryTypeIndex-01872]]
     If the <<features-protectedMemory, pname:protectedMemory>> feature is
@@ -1720,7 +1850,7 @@ ifdef::VK_QNX_external_memory_screen_buffer[]
     dlink:VK_NULL_HANDLE, the QNX Screen's buffer must: be a
     <<memory-external-screen-buffer-validity,valid QNX Screen buffer>>
   * [[VUID-VkMemoryAllocateInfo-pNext-08945]]
-    If the parameters define an import operation, the external handle is an
+    If the parameters define an import operation, the external handle is a
     QNX Screen buffer, and the pname:pNext chain includes a
     slink:VkMemoryDedicatedAllocateInfo with pname:image that is not
     dlink:VK_NULL_HANDLE, the format of pname:image must: be
@@ -1747,8 +1877,7 @@ ifdef::VK_EXT_external_memory_metal[]
     Metal MTLTexture, and the pname:pNext chain includes a
     slink:VkMemoryDedicatedAllocateInfo structure with pname:image that is
     not dlink:VK_NULL_HANDLE, the width, height, array layer dimensions, and
-    mipmap levels of pname:image and the Metal MTLTexture's must: be
-    identical
+    mipmap levels of pname:image and the Metal MTLTexture must: be identical
   * [[VUID-VkMemoryAllocateInfo-pNext-10397]]
     If the parameters define an import operation, the external handle is a
     Metal MTLTexture, and the pname:pNext chain includes a
@@ -1787,8 +1916,8 @@ ifdef::VK_FUCHSIA_external_memory[]
   * [[VUID-VkMemoryAllocateInfo-None-04749]]
     If the parameters define an import operation and the external handle
     type is ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_ZIRCON_VMO_BIT_FUCHSIA, the
-    value of sname:memoryTypeIndex must: be an index identifying a memory
-    type from the sname:memoryTypeBits field of the
+    value of pname:memoryTypeIndex must: be an index identifying a memory
+    type from the pname:memoryTypeBits field of the
     slink:VkMemoryZirconHandlePropertiesFUCHSIA structure populated by a
     call to flink:vkGetMemoryZirconHandlePropertiesFUCHSIA
   * [[VUID-VkMemoryAllocateInfo-allocationSize-07902]]
@@ -1824,6 +1953,19 @@ ifdef::VK_EXT_metal_objects[]
     pname:exportObjectType member must: be
     ename:VK_EXPORT_METAL_OBJECT_TYPE_METAL_BUFFER_BIT_EXT
 endif::VK_EXT_metal_objects[]
+ifdef::VK_VALVE_buffer_device_address_allocation_alignment[]
+  * [[VUID-VkMemoryAllocateInfo-flags-12510]]
+    If slink:VkMemoryAllocateFlagsInfo::pname:flags does not include
+    ename:VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT,
+    slink:VkBufferDeviceAddressAlignmentAllocateInfoVALVE::pname:alignment
+    must: be 0
+  * [[VUID-VkMemoryAllocateInfo-alignment-12511]]
+    If
+    slink:VkBufferDeviceAddressAlignmentAllocateInfoVALVE::pname:alignment
+    is not 0,
+    slink:VkMemoryOpaqueCaptureAddressAllocateInfo::pname:opaqueCaptureAddress
+    must: be 0
+endif::VK_VALVE_buffer_device_address_allocation_alignment[]
 ****
 
 include::{generated}/validity/structs/VkMemoryAllocateInfo.adoc[]
@@ -2139,6 +2281,46 @@ If this structure is not included, it is as if the pname:priority value were
 include::{generated}/validity/structs/VkMemoryPriorityAllocateInfoEXT.adoc[]
 --
 endif::VK_EXT_memory_priority[]
+
+ifdef::VK_VALVE_buffer_device_address_allocation_alignment[]
+If the pname:pNext chain includes a
+sname:VkBufferDeviceAddressAlignmentAllocateInfoVALVE structure, then that
+structure requests a minimum buffer device address alignment for bound
+buffers.
+
+[open,refpage='VkBufferDeviceAddressAlignmentAllocateInfoVALVE',desc='Specify minimum buffer device address alignment',type='structs']
+--
+The slink:VkBufferDeviceAddressAlignmentAllocateInfoVALVE structure is
+defined as:
+
+include::{generated}/api/structs/VkBufferDeviceAddressAlignmentAllocateInfoVALVE.adoc[]
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * pname:alignment is the minimum alignment that the implementation must:
+    allocate for any buffer device addresses.
+
+If this struct is not present in a pname:pNext chain, pname:alignment is
+assumed to be 0.
+If pname:alignment is 0, this alignment request is ignored.
+
+.Valid Usage
+****
+  * [[VUID-VkBufferDeviceAddressAlignmentAllocateInfoVALVE-alignment-12512]]
+    If pname:alignment is not 0, it must: be a power-of-two
+  * [[VUID-VkBufferDeviceAddressAlignmentAllocateInfoVALVE-alignment-12513]]
+    If pname:alignment is not 0,
+    <<features-bufferDeviceAddressAllocationAlignment,pname:bufferDeviceAddressAllocationAlignment>>
+    must: be enabled
+  * [[VUID-VkBufferDeviceAddressAlignmentAllocateInfoVALVE-alignment-12514]]
+    pname:alignment must: be less-than or equal-to
+    <<limits-maxBufferDeviceAddressAllocationAlignment,pname:maxBufferDeviceAddressAllocationAlignment>>
+****
+
+include::{generated}/validity/structs/VkBufferDeviceAddressAlignmentAllocateInfoVALVE.adoc[]
+--
+endif::VK_VALVE_buffer_device_address_allocation_alignment[]
 
 ifdef::VK_EXT_pageable_device_local_memory[]
 [open,refpage='vkSetDeviceMemoryPriorityEXT',desc='Change a memory allocation priority',type='protos']
@@ -2483,7 +2665,7 @@ include::{generated}/api/structs/VkMemoryWin32HandlePropertiesKHR.adoc[]
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * pname:memoryTypeBits is a bitmask containing one bit set for every
-    memory type which the specified windows handle can: be imported as.
+    memory type which the specified Windows handle can: be imported as.
 
 include::{generated}/validity/structs/VkMemoryWin32HandlePropertiesKHR.adoc[]
 --
@@ -2750,6 +2932,14 @@ endif::VK_EXT_external_memory_dma_buf[]
     pname:handleType must: be
     ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT or
     ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT
+ifdef::VK_EXT_external_memory_dma_buf[]
+ifdef::VK_BASE_VERSION_1_1,VK_KHR_device_group[]
+  * [[VUID-VkMemoryGetFdInfoKHR-handleType-12524]]
+    If pname:handleType is
+    ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT, pname:memory must:
+    not have been allocated with multiple instances
+endif::VK_BASE_VERSION_1_1,VK_KHR_device_group[]
+endif::VK_EXT_external_memory_dma_buf[]
 ****
 
 include::{generated}/validity/structs/VkMemoryGetFdInfoKHR.adoc[]
@@ -2853,7 +3043,7 @@ are not host-visible.
 In this case, after a successful call to flink:vkAllocateMemory, the memory
 range imported from pname:pHostPointer must: not be accessed by the
 application until the slink:VkDeviceMemory has been destroyed.
-Memory contents for the host memory becomes undefined: on import, and is
+Memory contents for the host memory become undefined: on import, and are
 left undefined: after the slink:VkDeviceMemory has been destroyed.
 Applications must: also not access host memory which is mapped to the same
 physical memory as pname:pHostPointer, but mapped to a different host
@@ -3100,7 +3290,7 @@ include::{generated}/api/structs/VkAndroidHardwareBufferPropertiesANDROID.adoc[]
   * pname:sType is a elink:VkStructureType value identifying this structure.
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
-  * pname:allocationSize is the size of the external memory
+  * pname:allocationSize is the size of the external memory.
   * pname:memoryTypeBits is a bitmask containing one bit set for every
     memory type which the specified Android hardware buffer can: be imported
     as.
@@ -3177,7 +3367,7 @@ ename:VK_FORMAT_FEATURE_COSITED_CHROMA_SAMPLES_BIT,
 ename:VK_FORMAT_FEATURE_SAMPLED_IMAGE_YCBCR_CONVERSION_LINEAR_FILTER_BIT,
 ename:VK_FORMAT_FEATURE_SAMPLED_IMAGE_YCBCR_CONVERSION_SEPARATE_RECONSTRUCTION_FILTER_BIT,
 and
-ename:VK_FORMAT_FEATURE_SAMPLED_IMAGE_YCBCR_CONVERSION_CHROMA_RECONSTRUCTION_EXPLICIT_FORCEABLE_BIT.
+ename:VK_FORMAT_FEATURE_SAMPLED_IMAGE_YCBCR_CONVERSION_CHROMA_RECONSTRUCTION_EXPLICIT_FORCEABLE_BIT
 in pname:formatFeatures.
 Other format features may: differ between Android hardware buffers that have
 the same external format.
@@ -3278,8 +3468,9 @@ include::{generated}/api/structs/VkAndroidHardwareBufferFormatResolvePropertiesA
     the ename:VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT in
     slink:VkFormatProperties::pname:optimalTilingFeatures as returned by
     flink:vkGetPhysicalDeviceFormatProperties with pname:format equal to
-    pname:colorAttachmentFormat If external format resolves are not
-    supported, this value will be ename:VK_FORMAT_UNDEFINED.
+    pname:colorAttachmentFormat.
+    If external format resolves are not supported, this value will be
+    ename:VK_FORMAT_UNDEFINED.
 
 Any Android hardware buffer created with the code:GRALLOC_USAGE_HW_RENDER
 flag must: be renderable in some way in Vulkan, either:
@@ -3427,7 +3618,7 @@ include::{generated}/api/protos/vkGetMemoryZirconHandlePropertiesFUCHSIA.adoc[]
 
   * pname:device is the slink:VkDevice.
   * pname:handleType is a elink:VkExternalMemoryHandleTypeFlagBits value
-    specifying the type of pname:zirconHandle
+    specifying the type of pname:zirconHandle.
   * pname:zirconHandle is a code:zx_handle_t (Zircon) handle to the external
     resource.
   * pname:pMemoryZirconHandleProperties is a pointer to a
@@ -3455,8 +3646,8 @@ include::{generated}/api/structs/VkMemoryZirconHandlePropertiesFUCHSIA.adoc[]
   * pname:sType is a elink:VkStructureType value identifying this structure.
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
-  * pname:memoryTypeBits a bitmask containing one bit set for every memory
-    type which the specified handle can be imported as.
+  * pname:memoryTypeBits is a bitmask containing one bit set for every
+    memory type which the specified handle can be imported as.
 
 include::{generated}/validity/structs/VkMemoryZirconHandlePropertiesFUCHSIA.adoc[]
 --
@@ -3503,7 +3694,7 @@ include::{generated}/api/structs/VkMemoryGetZirconHandleInfoFUCHSIA.adoc[]
   * pname:sType is a elink:VkStructureType value identifying this structure.
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
-  * pname:memory the slink:VkDeviceMemory being exported.
+  * pname:memory is the slink:VkDeviceMemory being exported.
   * pname:handleType is a elink:VkExternalMemoryHandleTypeFlagBits value
     specifying the type of the handle pointed to by
     flink:vkGetMemoryZirconHandleFUCHSIA::pname:pZirconHandle.
@@ -3514,7 +3705,7 @@ include::{generated}/api/structs/VkMemoryGetZirconHandleInfoFUCHSIA.adoc[]
     pname:handleType must: be
     ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_ZIRCON_VMO_BIT_FUCHSIA
   * [[VUID-VkMemoryGetZirconHandleInfoFUCHSIA-handleType-04776]]
-    pname:handleType must: have been included in the sname:handleTypes field
+    pname:handleType must: have been included in the pname:handleTypes field
     of the sname:VkExportMemoryAllocateInfo structure when the external
     memory was allocated
 ****
@@ -3544,8 +3735,8 @@ exported from those Vulkan objects using the pname:pNext chain of the
 slink:VkExportMetalObjectsInfoEXT parameter of the
 flink:vkExportMetalObjectsEXT command.
 
-An slink:VkDeviceMemory object can be allocated on an existing
-code:MTLBuffer object, by including the code:MTLBuffer object in a
+A slink:VkDeviceMemory object can be allocated on an existing code:MTLBuffer
+object, by including the code:MTLBuffer object in a
 slink:VkImportMetalBufferInfoEXT structure in the pname:pNext chain of the
 slink:VkMemoryAllocateInfo structure in the flink:vkAllocateMemory command.
 
@@ -3624,7 +3815,7 @@ include::{generated}/api/protos/vkExportMetalObjectsEXT.adoc[]
 include::{generated}/validity/protos/vkExportMetalObjectsEXT.adoc[]
 --
 
-[open,refpage='VkExportMetalObjectsInfoEXT',desc='Structure whose pNext chain identifies Vulkan objects and corresponding Metal objects',type='structs']
+[open,refpage='VkExportMetalObjectsInfoEXT',desc='Base of structure chain identifying Vulkan objects and corresponding Metal objects',type='structs']
 --
 The sname:VkExportMetalObjectsInfoEXT structure is defined as:
 
@@ -3902,11 +4093,11 @@ include::{generated}/api/structs/VkExportMetalTextureInfoEXT.adoc[]
   * pname:mtlTexture is the Metal `id<MTLTexture>` object underlying the
     slink:VkImage, slink:VkImageView, or slink:VkBufferView object in
     pname:image, pname:imageView, or pname:bufferView, respectively, at the
-    plane indicated in pname:aspectMask.
+    plane indicated in pname:plane.
     The implementation will return the code:MTLTexture in this member, or it
     will return `NULL` if no code:MTLTexture could be found underlying the
     slink:VkImage, slink:VkImageView, or slink:VkBufferView object, at the
-    plane indicated in pname:aspectMask.
+    plane indicated in pname:plane.
 
 include::{generated}/validity/structs/VkExportMetalTextureInfoEXT.adoc[]
 --
@@ -3927,13 +4118,13 @@ include::{generated}/api/structs/VkImportMetalTextureInfoEXT.adoc[]
     structure.
   * pname:plane specifies the plane of the slink:VkImage that the
     `id<MTLTexture>` object should be attached to.
-  * pname:mtlTexture is a the Metal `id<MTLTexture>` object that is to
+  * pname:mtlTexture is the Metal `id<MTLTexture>` object that is to
     underlie the slink:VkImage plane.
 
 The pname:pNext chain must: include one sname:VkImportMetalTextureInfoEXT
 structure for each plane in the slink:VkImage.
 The application must: ensure that the configuration of the Metal
-`id<MTLTexture>` objects are compatible with the configuration of the
+`id<MTLTexture>` objects is compatible with the configuration of the
 slink:VkImage.
 Failure to do so results in undefined: behavior.
 
@@ -4262,7 +4453,7 @@ include::{generated}/api/protos/vkGetPhysicalDeviceExternalMemorySciBufPropertie
   * pname:physicalDevice is the handle to the physical device whose
     properties will be queried.
   * pname:handleType is the type of the handle pname:handle.
-  * pname:handle is the stext:NvSciBuffObj handle which will be imported.
+  * pname:handle is the stext:NvSciBufObj handle which will be imported.
   * pname:pMemorySciBufProperties is a pointer to a
     slink:VkMemorySciBufPropertiesNV structure.
 
@@ -4319,7 +4510,7 @@ include::{generated}/api/structs/VkImportScreenBufferInfoQNX.adoc[]
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * pname:buffer is a pointer to a code:struct code:_screen_buffer, the QNX
-    Screen buffer to import
+    Screen buffer to import.
 
 The implementation may: not acquire a reference to the imported Screen
 buffer.
@@ -4334,7 +4525,7 @@ imported is being used.
     import, as reported by slink:VkExternalImageFormatProperties or
     slink:VkExternalBufferProperties
   * [[VUID-VkImportScreenBufferInfoQNX-buffer-08967]]
-    pname:buffer is not `NULL`, it must: be a pointer to
+    If pname:buffer is not `NULL`, it must: be a pointer to a
     <<memory-external-screen-buffer-validity,valid QNX Screen buffer>>
 
 ****
@@ -4447,7 +4638,7 @@ include::{generated}/api/structs/VkImportMemoryMetalHandleInfoEXT.adoc[]
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * pname:handleType is a elink:VkExternalMemoryHandleTypeFlagBits value
-    specifying the type of pname:handle or pname:name.
+    specifying the type of pname:handle.
   * pname:handle is `NULL` or the external handle to import.
 
 Importing memory object payloads from Metal handles shares the ownership of
@@ -4474,7 +4665,7 @@ sname:VkDeviceMemory object.
     ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_MTLTEXTURE_BIT_EXT or
     ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_MTLHEAP_BIT_EXT
   * [[VUID-VkImportMemoryMetalHandleInfoEXT-handleType-10411]]
-    If pname:handleType is not `0` , pname:handle must: be a valid non-NULL
+    If pname:handleType is not `0`, pname:handle must: be a valid non-NULL
     handle of the type specified by pname:handleType
   * [[VUID-VkImportMemoryMetalHandleInfoEXT-handle-10412]]
     pname:handle must: obey any requirements listed for pname:handleType in
@@ -4693,9 +4884,26 @@ ifdef::VK_BASE_VERSION_1_2,VK_KHR_buffer_device_address[]
 endif::VK_BASE_VERSION_1_2,VK_KHR_buffer_device_address[]
 ifdef::VK_EXT_zero_initialize_device_memory[]
   * ename:VK_MEMORY_ALLOCATE_ZERO_INITIALIZE_BIT_EXT specifies that the
-    memory will be zeroed automatically by the implementation before
+    memory will be zeroed automatically by the implementation before the
     application is able to access it.
 endif::VK_EXT_zero_initialize_device_memory[]
+
+ifdef::VK_BASE_VERSION_1_2,VK_KHR_buffer_device_address[]
+[NOTE]
+====
+Setting ename:VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT is not expected to
+reduce performance on any known implementation.
+Applications should feel free to set it on every allocation, to help avoid
+needing to know in advance whether a device address will be needed for any
+buffer bound to the memory.
+Some development and/or debugging tools, such as a capture/replay layer,
+might have overhead for memory allocated with this bit, as they might need
+to track the device addresses of those allocations.
+However, this is not expected to be significant enough to be a reason for
+applications to avoid setting the bit unconditionally.
+====
+endif::VK_BASE_VERSION_1_2,VK_KHR_buffer_device_address[]
+
 --
 
 [open,refpage='VkMemoryAllocateFlags',desc='Bitmask of VkMemoryAllocateFlagBits',type='flags']
@@ -4742,8 +4950,8 @@ created memory allocation on the same implementation.
 
 [NOTE]
 ====
-In most cases, it is expected that a non-zero pname:opaqueAddress is an
-address retrieved from flink:vkGetDeviceMemoryOpaqueCaptureAddress on an
+In most cases, it is expected that a non-zero pname:opaqueCaptureAddress is
+an address retrieved from flink:vkGetDeviceMemoryOpaqueCaptureAddress on an
 identically created memory allocation.
 If this is not the case, it is likely that
 ename:VK_ERROR_INVALID_OPAQUE_CAPTURE_ADDRESS errors will occur.
@@ -5338,9 +5546,9 @@ include::{generated}/api/structs/VkMappedMemoryRange.adoc[]
   * pname:memory is the memory object to which this range belongs.
   * pname:offset is the zero-based byte offset from the beginning of the
     memory object.
-  * pname:size is either the size of range, or ename:VK_WHOLE_SIZE to affect
-    the range from pname:offset to the end of the current mapping of the
-    allocation.
+  * pname:size is either the size of the range, or ename:VK_WHOLE_SIZE to
+    affect the range from pname:offset to the end of the current mapping of
+    the allocation.
 
 .Valid Usage
 ****
@@ -5435,7 +5643,7 @@ endif::VK_KHR_map_memory2[]
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * pname:flags is a bitmask of elink:VkMemoryUnmapFlagBits specifying
-    additional parameters of the memory map operation.
+    additional parameters of the memory unmap operation.
   * pname:memory is the slink:VkDeviceMemory object to be unmapped.
 
 .Valid Usage
@@ -5445,8 +5653,8 @@ endif::VK_KHR_map_memory2[]
 ifdef::VK_EXT_map_memory_placed[]
   * [[VUID-VkMemoryUnmapInfo-flags-09579]]
     If ename:VK_MEMORY_UNMAP_RESERVE_BIT_EXT is set in pname:flags, the
-    <<features-memoryUnmapReserve, pname:memoryUnmapReserve>> must: be
-    enabled
+    <<features-memoryUnmapReserve, pname:memoryUnmapReserve>> feature must:
+    be enabled
 ifdef::VK_EXT_external_memory_host[]
   * [[VUID-VkMemoryUnmapInfo-flags-09580]]
     If ename:VK_MEMORY_UNMAP_RESERVE_BIT_EXT is set in pname:flags, the
@@ -5472,7 +5680,7 @@ ifdef::VK_KHR_map_memory2[]
 include::{generated}/api/enums/VkMemoryUnmapFlagBitsKHR.adoc[]
 endif::VK_KHR_map_memory2[]
 
-  * ename:VK_MEMORY_UNMAP_RESERVE_BIT_EXT requests that virtual address
+  * ename:VK_MEMORY_UNMAP_RESERVE_BIT_EXT requests that the virtual address
     range currently occupied by the memory map remain reserved after the
     flink:vkUnmapMemory2 call completes.
     Future system memory map operations or calls to flink:vkMapMemory or
@@ -5661,7 +5869,7 @@ device memory that is shareable across processes and that can: be accessed
 by a variety of media APIs and the hardware used to implement them.
 These Android hardware buffer objects may: be imported into
 slink:VkDeviceMemory objects for access via Vulkan, or exported from Vulkan.
-An slink:VkImage or slink:VkBuffer
+A slink:VkImage or slink:VkBuffer
 ifdef::VK_ARM_tensors[]
 or slink:VkTensorARM
 endif::VK_ARM_tensors[]
@@ -5732,7 +5940,7 @@ usages and creation flags in the
 <<memory-external-android-hardware-buffer-usage, usage equivalence table>>
 which do not have Android hardware buffer equivalents.
 
-An slink:VkAndroidHardwareBufferUsageANDROID structure can: be included in
+A slink:VkAndroidHardwareBufferUsageANDROID structure can: be included in
 the pname:pNext chain of a slink:VkImageFormatProperties2 structure passed
 to flink:vkGetPhysicalDeviceImageFormatProperties2 to obtain optimal Android
 hardware buffer usage flags for specific Vulkan resource creation
@@ -5764,7 +5972,11 @@ since the image contents are in a possibly proprietary representation,
 images with external formats must: have optimal tiling, and their use is
 restricted.
 Images with external formats must: only be sampled with a sampler that has
-{YCbCr} conversion enabled.
+{YCbCr} conversion enabled
+ifdef::VK_ANDROID_external_format_resolve[]
+or rendered to as a <<features-externalFormatResolve,resolve attachment>>
+endif::VK_ANDROID_external_format_resolve[]
+.
 
 Images that will be backed by an Android hardware buffer can: use an
 external format by setting slink:VkImageCreateInfo::pname:format to
@@ -5903,7 +6115,7 @@ endif::VK_BASE_VERSION_1_1[]
 
 3::
     Only image usages valid for the format are valid.
-    It would be invalid to take a Android Hardware Buffer with a format of
+    It would be invalid to take an Android Hardware Buffer with a format of
     code:AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM that has a
     code:AHARDWAREBUFFER_USAGE_GPU_FRAMEBUFFER usage and try to create an
     image with ename:VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT.
@@ -5917,7 +6129,7 @@ ifdef::VK_BASE_VERSION_1_2,VK_KHR_image_format_list[]
 When using ename:VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT with Android hardware
 buffer images, applications should: use slink:VkImageFormatListCreateInfo to
 inform the implementation which view formats will be used with the image.
-For some common sets of format, this allows some implementations to provide
+For some common sets of formats, this allows some implementations to provide
 significantly better performance when accessing the image via Vulkan.
 ====
 endif::VK_BASE_VERSION_1_2,VK_KHR_image_format_list[]
@@ -5961,7 +6173,7 @@ data.
 It can be attached to Screen windows, streams, or pixmaps.
 These QNX Screen buffer objects may: be imported into slink:VkDeviceMemory
 objects for access via Vulkan.
-An slink:VkImage or slink:VkBuffer can: be bound to the imported
+A slink:VkImage or slink:VkBuffer can: be bound to the imported
 slink:VkDeviceMemory object if it is created with
 ename:VK_EXTERNAL_MEMORY_HANDLE_TYPE_SCREEN_BUFFER_BIT_QNX.
 
@@ -5995,7 +6207,7 @@ Vulkan implementation, the buffer object should: have a
 code:_screen_buffer::code:SCREEN_PROPERTY_USAGE that includes at least one
 of: code:SCREEN_USAGE_VULKAN, code:SCREEN_USAGE_OPENGL_ES2,
 code:SCREEN_USAGE_OPENGL_ES3, or code:SCREEN_USAGE_NATIVE.
-The exact Screen-native usage flags required depends on the Vulkan
+The exact Screen-native usage flags required depend on the Vulkan
 implementation, and QNX Screen itself will not necessarily enforce these
 requirements.
 Note that Screen-native usage flags are in no way related to usage flags in
@@ -6080,7 +6292,7 @@ properties as described by the valid usage of slink:VkMemoryAllocateInfo.
     code:SCREEN_FORMAT_BGRA8888 and code:SCREEN_FORMAT_BGRX8888,
     code:SCREEN_FORMAT_RGBA1010102 and code:SCREEN_FORMAT_RGBX1010102,
     code:SCREEN_FORMAT_BGRA1010102 and code:SCREEN_FORMAT_BGRX1010102,
-    code:SCREEN_FORMAT_RGBA5551 and code:SCREEN_FORMAT_RGBX5551
+    code:SCREEN_FORMAT_RGBA5551 and code:SCREEN_FORMAT_RGBX5551.
 endif::VK_QNX_external_memory_screen_buffer[]
 
 

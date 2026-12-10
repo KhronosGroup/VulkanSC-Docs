@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: CC-BY-4.0
 
 // Common Valid Usage
-// Common to all dispatch and drawing commands
+// Common to all dispatch (excluding data graphs) and drawing commands
+include::{chapters}/commonvalidity/draw_dispatch_data_graph_common.adoc[]
   * [[VUID-{refpage}-magFilter-04553]]
     If a slink:VkSampler created with pname:magFilter or pname:minFilter
     equal to ename:VK_FILTER_LINEAR,
@@ -66,7 +67,7 @@ endif::VK_COMPUTE_VERSION_1_2,VK_EXT_sampler_filter_minmax[]
     If a slink:VkSampler created with pname:unnormalizedCoordinates equal to
     ename:VK_TRUE is used to sample a slink:VkImageView as a result of this
     command, then the sampler must: not be used with any of the SPIR-V
-    `OpImageSample*` or `OpImageSparseSample*` instructions that includes a
+    `OpImageSample*` or `OpImageSparseSample*` instructions that include a
     LOD bias or any offset values
 ifndef::VK_COMPUTE_VERSION_1_3,VK_KHR_format_feature_flags2[]
   * [[VUID-{refpage}-aspectMask-06478]]
@@ -128,8 +129,8 @@ endif::VK_IMG_filter_cubic,VK_EXT_filter_cubic[]
 ifdef::VK_QCOM_filter_cubic_clamp[]
   * [[VUID-{refpage}-cubicRangeClamp-09212]]
     If the <<features-cubicRangeClamp, pname:cubicRangeClamp>> feature is
-    not enabled, then any slink:VkImageView being sampled with
-    ename:VK_FILTER_CUBIC_EXT as a result of this command must: not have a
+    not enabled, then any slink:VkImageView being sampled as a result of
+    this command must: not have a
     slink:VkSamplerReductionModeCreateInfo::pname:reductionMode equal to
     ename:VK_SAMPLER_REDUCTION_MODE_WEIGHTED_AVERAGE_RANGECLAMP_QCOM
   * [[VUID-{refpage}-reductionMode-09213]]
@@ -171,23 +172,13 @@ ifdef::VK_COMPUTE_VERSION_1_3,VK_KHR_format_feature_flags2[]
     view's <<VkFormatProperties3,buffer features>> must: contain
     ename:VK_FORMAT_FEATURE_2_STORAGE_WRITE_WITHOUT_FORMAT_BIT
   * [[VUID-{refpage}-OpTypeImage-07030]]
-    Any slink:VkBufferView being read as a storage texel buffer where the
-    image format field of the code:OpTypeImage is code:Unknown then the
+    For any slink:VkBufferView being read as a storage texel buffer where
+    the image format field of the code:OpTypeImage is code:Unknown, the
     view's <<VkFormatProperties3,buffer features>> must: contain
     ename:VK_FORMAT_FEATURE_2_STORAGE_READ_WITHOUT_FORMAT_BIT
 endif::VK_COMPUTE_VERSION_1_3,VK_KHR_format_feature_flags2[]
-  * [[VUID-{refpage}-None-08600]]
-    If a <<shaders-binding,a bound shader>>
-ifdef::VK_EXT_descriptor_heap[]
-    was created with a pipeline layout and
-endif::VK_EXT_descriptor_heap[]
-    statically uses a set _n_, a descriptor set must: have been bound to _n_
-    at the same pipeline bind point, with layouts compatible for set _n_
-    with
- the layout(s) used to create the shader, as described in
- <<descriptors-compatibility>>
   * [[VUID-{refpage}-None-08601]]
-    If a <<shaders-binding,a bound shader>>
+    If <<shaders-binding,a bound shader>>
 ifdef::VK_EXT_descriptor_heap[]
     was created with a pipeline layout
 ifdef::VK_EXT_shader_object[]
@@ -204,65 +195,11 @@ endif::VK_EXT_descriptor_heap[]
     shader>>, the indices used to access members of the array must: be less
     than the descriptor count for the identified binding in the descriptor
     sets used by this command
-  * [[VUID-{refpage}-None-08114]]
-    Descriptors in each bound descriptor set, specified via
-    flink:vkCmdBindDescriptorSets, must: be valid if they are accessed as
-    described by <<descriptor-validity,descriptor validity>> by
-ifndef::VK_EXT_descriptor_buffer[<<shaders-binding,a bound shader>>]
-ifdef::VK_EXT_descriptor_buffer[]
-    the slink:VkPipeline bound to the pipeline bind point used by this
-    command and the bound slink:VkPipeline was not created with
-    ename:VK_PIPELINE_CREATE_DESCRIPTOR_BUFFER_BIT_EXT
-endif::VK_EXT_descriptor_buffer[]
   * [[VUID-{refpage}-imageLayout-00344]]
     If an image descriptor is accessed by a shader, the elink:VkImageLayout
     must: match the subresource accessible from the slink:VkImageView as
     defined by the <<resources-image-layouts-matching-rule, image layout
     matching rules>>
-ifdef::VK_EXT_descriptor_buffer[]
-  * [[VUID-{refpage}-None-08115]]
-    If the descriptors used by the slink:VkPipeline bound to the pipeline
-    bind point were specified via flink:vkCmdBindDescriptorSets, the bound
-    slink:VkPipeline must: have been created without
-    ename:VK_PIPELINE_CREATE_DESCRIPTOR_BUFFER_BIT_EXT
-  * [[VUID-{refpage}-None-08116]]
-    Descriptors in bound descriptor buffers, specified via
-    flink:vkCmdSetDescriptorBufferOffsetsEXT, must: be valid if they are
-    dynamically used by the slink:VkPipeline bound to the pipeline bind
-    point used by this command and the bound slink:VkPipeline was created
-    with ename:VK_PIPELINE_CREATE_DESCRIPTOR_BUFFER_BIT_EXT
-ifdef::VK_EXT_shader_object[]
-  * [[VUID-{refpage}-None-08604]]
-    Descriptors in bound descriptor buffers, specified via
-    flink:vkCmdSetDescriptorBufferOffsetsEXT, must: be valid if they are
-    dynamically used by any slink:VkShaderEXT bound to a stage corresponding
-    to the pipeline bind point used by this command
-endif::VK_EXT_shader_object[]
-  * [[VUID-{refpage}-None-08117]]
-    If the descriptors used by the slink:VkPipeline bound to the pipeline
-    bind point were specified via flink:vkCmdSetDescriptorBufferOffsetsEXT,
-    the bound slink:VkPipeline must: have been created with
-    ename:VK_PIPELINE_CREATE_DESCRIPTOR_BUFFER_BIT_EXT
-  * [[VUID-{refpage}-None-08119]]
-    If a descriptor is dynamically used with a slink:VkPipeline created with
-    ename:VK_PIPELINE_CREATE_DESCRIPTOR_BUFFER_BIT_EXT, the descriptor
-    memory must: be resident
-ifdef::VK_EXT_shader_object[]
-  * [[VUID-{refpage}-None-08605]]
-    If a descriptor is dynamically used with a slink:VkShaderEXT created
-    with a sname:VkDescriptorSetLayout that was created with
-    ename:VK_DESCRIPTOR_SET_LAYOUT_CREATE_DESCRIPTOR_BUFFER_BIT_EXT, the
-    descriptor memory must: be resident
-endif::VK_EXT_shader_object[]
-endif::VK_EXT_descriptor_buffer[]
-  * [[VUID-{refpage}-None-08606]]
-ifdef::VK_EXT_shader_object[]
-    If the <<features-shaderObject, pname:shaderObject>> feature is not
-    enabled, a
-endif::VK_EXT_shader_object[]
-ifndef::VK_EXT_shader_object[A]
-    valid pipeline must: be bound to the pipeline bind point used by this
-    command
   * [[VUID-{refpage}-None-08608]]
 ifdef::VK_EXT_shader_object[]
     If a pipeline is bound to the pipeline bind point used by this command,
@@ -314,13 +251,6 @@ ifdef::VK_EXT_shader_object[]
     buffer, it must: not access values outside of the range of the buffer as
     specified in the descriptor set bound to the same pipeline bind point
 endif::VK_EXT_shader_object[]
-ifdef::VK_BASE_VERSION_1_1[]
-  * [[VUID-{refpage}-commandBuffer-02707]]
-    If pname:commandBuffer is an unprotected command buffer and
-    <<limits-protectedNoFault, pname:protectedNoFault>> is not supported,
-    any resource accessed by <<shaders-binding,bound shaders>> must: not be
-    a protected resource
-endif::VK_BASE_VERSION_1_1[]
   * [[VUID-{refpage}-viewType-07752]]
     If a slink:VkImageView is accessed as a result of this command, then the
     image view's pname:viewType must: match the code:Dim operand of the
@@ -402,7 +332,7 @@ ifdef::VK_QCOM_image_processing[]
     <<resources-image-view-format-features,format features>> must: contain
     ename:VK_FORMAT_FEATURE_2_BOX_FILTER_SAMPLED_BIT_QCOM
   * [[VUID-{refpage}-OpImageBlockMatchSSDQCOM-06974]]
-    If code:OpImageBlockMatchSSDQCOM is used to read from an
+    If code:OpImageBlockMatchSSDQCOM is used to read from a
     slink:VkImageView as a result of this command, then the image view's
     <<resources-image-view-format-features,format features>> must: contain
     ename:VK_FORMAT_FEATURE_2_BLOCK_MATCHING_BIT_QCOM
@@ -410,7 +340,7 @@ ifdef::VK_QCOM_image_processing3[]
     or ename:VK_FORMAT_FEATURE_2_BLOCK_MATCHING_SXD_BIT_QCOM
 endif::VK_QCOM_image_processing3[]
   * [[VUID-{refpage}-OpImageBlockMatchSADQCOM-12420]]
-    If code:OpImageBlockMatchSADQCOM is used to read from an
+    If code:OpImageBlockMatchSADQCOM is used to read from a
     slink:VkImageView as a result of this command, then the image view's
     <<resources-image-view-format-features,format features>> must: contain
     ename:VK_FORMAT_FEATURE_2_BLOCK_MATCHING_BIT_QCOM
@@ -419,7 +349,7 @@ ifdef::VK_QCOM_image_processing3[]
 endif::VK_QCOM_image_processing3[]
   * [[VUID-{refpage}-OpImageBlockMatchSADQCOM-06976]]
     If code:OpImageBlockMatchSADQCOM or OpImageBlockMatchSSDQCOM is used to
-    read from a reference image as result of this command,
+    read from a reference image as a result of this command,
 ifdef::VK_QCOM_image_processing3[]
     and the
     <<features-blockMatchExtendedClampToEdge,blockMatchExtendedClampToEdge>>
@@ -457,19 +387,19 @@ endif::VK_QCOM_image_processing[]
 ifdef::VK_QCOM_image_processing2[]
   * [[VUID-{refpage}-OpImageBlockMatchWindow-09215]]
     If a code:OpImageBlockMatchWindow*QCOM or
-    code:OpImageBlockMatchGather*QCOM instruction is used to read from an
+    code:OpImageBlockMatchGather*QCOM instruction is used to read from a
     slink:VkImageView as a result of this command, then the image view's
     <<resources-image-view-format-features,format features>> must: contain
     ename:VK_FORMAT_FEATURE_2_BLOCK_MATCHING_BIT_QCOM
   * [[VUID-{refpage}-OpImageBlockMatchWindow-09216]]
     If a code:OpImageBlockMatchWindow*QCOM or
-    code:OpImageBlockMatchGather*QCOM instruction is used to read from an
+    code:OpImageBlockMatchGather*QCOM instruction is used to read from a
     slink:VkImageView as a result of this command, then the image view's
     format must: be a single-component format
   * [[VUID-{refpage}-OpImageBlockMatchWindow-09217]]
     If a code:OpImageBlockMatchWindow*QCOM or
-    code:OpImageBlockMatchGather*QCOM read from a reference image as result
-    of this command,
+    code:OpImageBlockMatchGather*QCOM read from a reference image as a
+    result of this command,
 ifdef::VK_QCOM_image_processing3[]
     and the
     <<features-blockMatchExtendedClampToEdge,blockMatchExtendedClampToEdge>>
@@ -520,9 +450,8 @@ endif::VK_QCOM_image_processing[]
 ifdef::VK_KHR_opacity_micromap[]
 ifdef::VK_KHR_ray_query[]
   * [[VUID-{refpage}-micromap-11636]]
-    If a ename:VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR descriptor is
-    accessed as a result of this command through an
-    code:OpRayQueryProceedKHR operation
+    If an acceleration structure is accessed as a result of this command
+    through an code:OpRayQueryProceedKHR operation
 ifdef::VK_EXT_opacity_micromap[]
     , the `apiext:VK_EXT_opacity_micromap` extension is not enabled,
 endif::VK_EXT_opacity_micromap[]
@@ -533,33 +462,31 @@ endif::VK_EXT_opacity_micromap[]
     constant operand equal to ename:VK_TRUE
 endif::VK_KHR_ray_query[]
   * [[VUID-{refpage}-micromap-11637]]
-    If a ename:VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR descriptor is
-    accessed as a result of this command and the acceleration structure was
-    constructed through deserialization, all micromap arrays referenced by
-    the acceleration structure that were not replaced by an acceleration
-    structure update command must: have been deserialized using the
-    serialized data of the corresponding micromaps used to originally build
-    the acceleration structure prior to the execution of this command on the
-    device
+    If an acceleration structure is accessed as a result of this command and
+    the acceleration structure was constructed through deserialization, all
+    micromap arrays referenced by the acceleration structure that were not
+    replaced by an acceleration structure update command must: have been
+    deserialized using the serialized data of the corresponding micromaps
+    used to originally build the acceleration structure prior to the
+    execution of this command on the device
 ifdef::VK_KHR_maintenance5,VK_BASE_VERSION_1_4[]
   * [[VUID-{refpage}-micromap-11638]]
-    If a ename:VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR descriptor is
-    accessed as a result of this command and the acceleration structure is
-    built using geometry with an pname:indexBuffer containing both
-    elink:VkOpacityMicromapSpecialIndexKHR values and indices into an
-    associated micromap array, any slink:VkPipeline bound to the pipeline
-    bind point used by this command must: not have been created with
-    pname:flags that includes
+    If an acceleration structure is accessed as a result of this command and
+    the acceleration structure is built using geometry with an
+    pname:indexBuffer containing both elink:VkOpacityMicromapSpecialIndexKHR
+    values and indices into an associated micromap array, any
+    slink:VkPipeline bound to the pipeline bind point used by this command
+    must: not have been created with pname:flags that includes
     ename:VK_PIPELINE_CREATE_2_OPACITY_MICROMAP_DISALLOW_MIXED_SPECIAL_INDEX_BIT_KHR
 endif::VK_KHR_maintenance5,VK_BASE_VERSION_1_4[]
 ifdef::VK_EXT_shader_object[]
   * [[VUID-{refpage}-micromap-11639]]
-    If a ename:VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR descriptor is
-    accessed as a result of this command and the acceleration structure is
-    built using geometry with an pname:indexBuffer containing both
-    elink:VkOpacityMicromapSpecialIndexKHR values and indices into an
-    associated micromap array, any slink:VkShaderEXT that accessed the
-    descriptor must: not have been created with pname:flags that includes
+    If an acceleration structure is accessed as a result of this command and
+    the acceleration structure is built using geometry with an
+    pname:indexBuffer containing both elink:VkOpacityMicromapSpecialIndexKHR
+    values and indices into an associated micromap array, any
+    slink:VkShaderEXT that accessed the descriptor must: not have been
+    created with pname:flags that includes
     ename:VK_SHADER_CREATE_OPACITY_MICROMAP_DISALLOW_MIXED_SPECIAL_INDEX_BIT_EXT
 endif::VK_EXT_shader_object[]
 endif::VK_KHR_opacity_micromap[]
@@ -582,7 +509,7 @@ ifdef::VK_EXT_attachment_feedback_loop_layout[]
   * [[VUID-{refpage}-None-10679]]
     If this command is recorded where
     <<renderpass-per-tile-execution-model,per-tile execution model>> is
-    enabled, there must: be no access to any image while the image was be
+    enabled, there must: be no access to any image while the image was being
     transitioned to the
     ename:VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT layout
 endif::VK_EXT_attachment_feedback_loop_layout[]
@@ -628,7 +555,7 @@ ifdef::VK_ARM_tensor_controls[]
     was created with a slink:VkTensorRollingBackingCreateInfoARM structure
     in the pname:pNext chain of slink:VkTensorCreateInfoARM, then the number
     of elements accessed with one code:OpTensorReadARM or
-    code:OpTensorWriteARM, must: be less than or equal to the number of
+    code:OpTensorWriteARM must: be less than or equal to the number of
     elements available from the starting coordinate in the rolling backing
     along the innermost dimension, defined as
     [eq]#pname:wraps[pname:dimensionCount - 1] - InnermostCoordinate %
@@ -637,6 +564,9 @@ ifdef::VK_ARM_tensor_controls[]
     code:Coordinates operand
 endif::VK_ARM_tensor_controls[]
 ifdef::VK_EXT_descriptor_heap[]
+  * [[VUID-{refpage}-None-12472]]
+    Descriptors dynamically accessed in bound descriptor heaps must: be
+    valid
   * [[VUID-{refpage}-None-11297]]
     If a pipeline is bound to the pipeline bind point used by this command,
 ifdef::VK_EXT_shader_object[]

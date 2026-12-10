@@ -20,6 +20,13 @@ from spec_tools.util import (findNamedElem, findNamedObject, findTypedElem,
                              getElemName, getElemType)
 from spec_tools.validity import ValidityCollection, ValidityEntry
 
+# Structures that other structures extend, but which are not a normal "base" structure
+STRUCTEXTENDS_KEEP_PNEXT_VALIDITY = set((
+    # https://gitlab.khronos.org/vulkan/vulkan/-/merge_requests/8561
+    'VkPipelineCreateInfoKHR',
+))
+
+
 class UnhandledCaseError(NotImplementedError):
     def __init__(self, msg=None):
         if msg:
@@ -445,7 +452,7 @@ class ValidityOutputGenerator(OutputGenerator):
         paramtype = getElemType(param)
         type_category = self.getTypeCategory(paramtype)
         is_optional = param.get('optional').split(',')[0] == 'true'
-        if type_category != 'bitmask' and is_optional:
+        if is_optional:
             if self.paramIsArray(param) or self.paramIsPointer(param):
                 optional_val = self.null
             elif type_category == 'handle':
@@ -674,7 +681,7 @@ class ValidityOutputGenerator(OutputGenerator):
             if len(lengths) > 1 or (lengths[0] != 1 and not lengths[0].null_terminated):
                 entry += 's'
 
-            return self.handleRequiredBitmask(blockname, param, paramtype, entry, 'true' if array_element_optional else None)
+            return entry
 
         if self.paramIsPointer(param):
             # Handle pointers - which are really special case arrays (i.e.
@@ -707,46 +714,11 @@ class ValidityOutputGenerator(OutputGenerator):
                 entry += 'valid '
 
             entry += typetext
-            return self.handleRequiredBitmask(blockname, param, paramtype, entry, param.get('optional'))
-
-        # Add additional line for non-optional bitmasks
-        if self.getTypeCategory(paramtype) == 'bitmask':
-            # TODO does not really handle if someone tries something like optional="true,false"
-            # TODO OpenXR has 0 or a valid combination of flags, for optional things.
-            # Vulkan does not...
-            # isMandatory = param.get('optional') is None
-            # if not isMandatory:
-            #     entry += self.conventions.zero
-            #     entry += ' or '
-            # Non-pointer, non-optional things must be valid
-            entry += f'a valid {typetext}'
-
-            return self.handleRequiredBitmask(blockname, param, paramtype, entry, param.get('optional'))
+            return entry
 
         # Non-pointer, non-optional things must be valid
         entry += f'a valid {typetext}'
         return entry
-
-    def handleRequiredBitmask(self, blockname, param, paramtype, entry, optional):
-        # TODO does not really handle if someone tries something like optional="true,false"
-        if self.getTypeCategory(paramtype) != 'bitmask' or optional == 'true':
-            return entry
-        if self.paramIsPointer(param) and not self.paramIsArray(param):
-            # This is presumably an output parameter
-            return entry
-
-        param_name = getElemName(param)
-        # If mandatory, then we need two entries instead of just one.
-        validity = self.makeValidityCollection(blockname)
-        validity += entry
-
-        entry2 = ValidityEntry(anchor=(param_name, 'requiredbitmask'))
-        if self.paramIsArray(param):
-            entry2 += 'Each element of '
-        entry2 += '{} must: not be {}'.format(
-            self.makeParameterName(param_name), self.conventions.zero)
-        validity += entry2
-        return validity
 
     def createValidationLineForParameter(self, blockname, param, params, typecategory, selector, parentname):
         """Make an entire validation entry for a given parameter."""
@@ -1126,7 +1098,8 @@ class ValidityOutputGenerator(OutputGenerator):
 
             if self.conventions.is_nextpointer_member(paramtype, param_name):
                 # Vulkan: the addition of validity here is conditional unlike OpenXR.
-                if struct.get('structextends') is None:
+                structextends = struct.get('structextends')
+                if structextends is None or set(structextends.split(',')) <= STRUCTEXTENDS_KEEP_PNEXT_VALIDITY:
                     validity += self.makeStructureExtensionPointer(
                         blockname, param)
                 return True
@@ -1570,16 +1543,13 @@ endif::VK_KHR_internally_synchronized_queues[]"""
         required by the generator.
 
         This will allow some operations to take place before endFile no matter the order of generation."""
-        # TODO Unpleasantly breaks encapsulation. Should be a method in the registry class
 
         def is_required(name):
-            info = self.registry.lookupElementInfo(name, info_dict)
-            if info is None:
-                return False
-            if not info.required:
+            required = self.registry.isElementRequired(name, info_dict)
+            if not required:
                 self.logMsg('diag', 'keepOnlyRequired: element',
                             name, 'IS NOT required, skipping')
-            return info.required
+            return required
 
         return [name
                 for name in names
@@ -1639,7 +1609,7 @@ endif::VK_KHR_internally_synchronized_queues[]"""
 
         return lines
 
-    def genCmd(self, cmdinfo, name, alias):
+    def genCmd(self, cmdinfo, name, alias, protect=None):
         """Command generation."""
         OutputGenerator.genCmd(self, cmdinfo, name, alias)
 
@@ -1673,7 +1643,7 @@ endif::VK_KHR_internally_synchronized_queues[]"""
                           successcodes,
                           errorcodes)
 
-    def genStruct(self, typeinfo, typeName, alias):
+    def genStruct(self, typeinfo, typeName, alias, protect=None):
         """Struct Generation."""
         OutputGenerator.genStruct(self, typeinfo, typeName, alias)
 
@@ -1709,7 +1679,7 @@ endif::VK_KHR_internally_synchronized_queues[]"""
                           errorcodes = None,
                           structextends = structextends)
 
-    def genGroup(self, groupinfo, groupName, alias):
+    def genGroup(self, groupinfo, groupName, alias, protect=None):
         """Group (e.g. C "enum" type) generation.
         For the validity generator, this just tags individual enumerants
         as required or not.
@@ -1735,7 +1705,7 @@ endif::VK_KHR_internally_synchronized_queues[]"""
             # Tag enumerant as required or not
             ei.required = self.isEnumRequired(elem)
 
-    def genType(self, typeinfo, name, alias):
+    def genType(self, typeinfo, name, alias, protect=None):
         """Type Generation."""
         OutputGenerator.genType(self, typeinfo, name, alias)
 

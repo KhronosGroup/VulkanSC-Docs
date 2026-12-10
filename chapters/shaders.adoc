@@ -48,7 +48,7 @@ ifdef::VK_EXT_shader_object[]
 == Shader Objects
 
 Shaders may: be compiled and linked into pipeline objects as described in
-<<pipelines,Pipelines>> chapter, or if the <<features-shaderObject,
+the <<pipelines,Pipelines>> chapter, or if the <<features-shaderObject,
 pname:shaderObject>> feature is enabled they may: be compiled into
 individual per-stage _shader objects_ which can: be bound on a command
 buffer independently from one another.
@@ -197,7 +197,7 @@ endif::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
     ename:VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT, both elements'
     pname:flags include ename:VK_SHADER_CREATE_LINK_STAGE_BIT_EXT, both
     elements' pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, and
-    both stages contains an code:OpExecutionMode instruction specifying the
+    both stages contain an code:OpExecutionMode instruction specifying the
     type of subdivision, they must: be the same
   * [[VUID-vkCreateShadersEXT-pCreateInfos-08868]]
     If pname:pCreateInfos contains elements with both
@@ -205,7 +205,7 @@ endif::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
     ename:VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT, both elements'
     pname:flags include ename:VK_SHADER_CREATE_LINK_STAGE_BIT_EXT, both
     elements' pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, and
-    both stages contains an code:OpExecutionMode instruction specifying the
+    both stages contain an code:OpExecutionMode instruction specifying the
     orientation of triangles, they must: be the same
   * [[VUID-vkCreateShadersEXT-pCreateInfos-08870]]
     If pname:pCreateInfos contains elements with both
@@ -213,7 +213,7 @@ endif::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
     ename:VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT, both elements'
     pname:flags include ename:VK_SHADER_CREATE_LINK_STAGE_BIT_EXT, both
     elements' pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, and
-    both stages contains an code:OpExecutionMode instruction specifying the
+    both stages contain an code:OpExecutionMode instruction specifying the
     spacing of segments on the edges of tessellated primitives, they must:
     be the same
   * [[VUID-vkCreateShadersEXT-pCreateInfos-08871]]
@@ -222,7 +222,7 @@ endif::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
     ename:VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT, both elements'
     pname:flags include ename:VK_SHADER_CREATE_LINK_STAGE_BIT_EXT, both
     elements' pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, and
-    both stages contains an code:OpExecutionMode instruction specifying the
+    both stages contain an code:OpExecutionMode instruction specifying the
     output patch size, they must: be the same
 ifdef::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
   * [[VUID-vkCreateShadersEXT-pCreateInfos-09632]]
@@ -289,8 +289,8 @@ include::{generated}/api/structs/VkShaderCreateInfoEXT.adoc[]
     with the shader bound.
     A value of zero indicates this shader stage must: be the last one.
   * pname:codeType is a elink:VkShaderCodeTypeEXT value specifying the type
-    of the shader code pointed to be pname:pCode.
-  * pname:codeSize is the size in bytes of the shader code pointed to be
+    of the shader code pointed to by pname:pCode.
+  * pname:codeSize is the size in bytes of the shader code pointed to by
     pname:pCode.
   * pname:pCode is a pointer to the shader code to use to create the shader.
   * pname:pName is a pointer to a null-terminated UTF-8 string specifying
@@ -311,7 +311,7 @@ include::{generated}/api/structs/VkShaderCreateInfoEXT.adoc[]
     `NULL`.
 
 When determining <<descriptors-compatibility,pipeline layout
-compatibility>>, compatibility is determined as if a the shader was created
+compatibility>>, compatibility is determined as if the shader was created
 with a pipeline layout object that was created with identical values of
 pname:setLayoutCount, pname:pSetLayouts, pname:pushConstantRangeCount, and
 pname:pPushConstantRanges, and with
@@ -516,26 +516,6 @@ endif::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
   * [[VUID-VkShaderCreateInfoEXT-pCode-08493]]
     If pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, pname:pCode
     must: be aligned to `4` bytes
-  * [[VUID-VkShaderCreateInfoEXT-pCode-08448]]
-    If pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, and the
-    identified entry point includes any variable in its interface that is
-    declared with the code:ClipDistance code:BuiltIn decoration, that
-    variable must: not have an array size greater than
-    sname:VkPhysicalDeviceLimits::pname:maxClipDistances
-  * [[VUID-VkShaderCreateInfoEXT-pCode-08449]]
-    If pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, and the
-    identified entry point includes any variable in its interface that is
-    declared with the code:CullDistance code:BuiltIn decoration, that
-    variable must: not have an array size greater than
-    sname:VkPhysicalDeviceLimits::pname:maxCullDistances
-  * [[VUID-VkShaderCreateInfoEXT-pCode-08450]]
-    If pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, and the
-    identified entry point includes variables in its interface that are
-    declared with the code:ClipDistance code:BuiltIn decoration and
-    variables in its interface that are declared with the code:CullDistance
-    code:BuiltIn decoration, those variables must: not have array sizes
-    which sum to more than
-    sname:VkPhysicalDeviceLimits::pname:maxCombinedClipAndCullDistances
   * [[VUID-VkShaderCreateInfoEXT-pCode-08451]]
     If pname:codeType is ename:VK_SHADER_CODE_TYPE_SPIRV_EXT, and the
     identified entry point includes any variable in its interface that is
@@ -668,6 +648,11 @@ ifdef::VK_KHR_maintenance11[]
   * [[VUID-VkShaderCreateInfoEXT-stage-12428]]
     If pname:stage is ename:VK_SHADER_STAGE_COMPUTE_BIT, then pname:flags
     must: not include ename:VK_SHADER_CREATE_INDEPENDENT_SETS_BIT_KHR
+ifdef::VK_EXT_descriptor_heap[]
+  * [[VUID-VkShaderCreateInfoEXT-flags-12490]]
+    If pname:flags includes ename:VK_SHADER_CREATE_DESCRIPTOR_HEAP_BIT_EXT,
+    it must: not include ename:VK_SHADER_CREATE_INDEPENDENT_SETS_BIT_KHR
+endif::VK_EXT_descriptor_heap[]
 endif::VK_KHR_maintenance11[]
 ifdef::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
   * [[VUID-VkShaderCreateInfoEXT-codeType-10386]]
@@ -682,8 +667,8 @@ endif::VK_EXT_descriptor_heap[]
 endif::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
 ifdef::VK_EXT_shader_64bit_indexing[]
   * [[VUID-VkShaderCreateInfoEXT-flags-11758]]
-    If <<features-shader64BitIndexing, shader64BitIndexing>> feature is not
-    enabled, pname:flags must: not contain
+    If the <<features-shader64BitIndexing, shader64BitIndexing>> feature is
+    not enabled, pname:flags must: not contain
     ename:VK_SHADER_CREATE_64_BIT_INDEXING_BIT_EXT
 endif::VK_EXT_shader_64bit_indexing[]
   * [[VUID-VkShaderCreateInfoEXT-setLayoutCount-12257]]
@@ -858,7 +843,8 @@ Binary shader code can: be retrieved from a shader object using the command:
 
 include::{generated}/api/protos/vkGetShaderBinaryDataEXT.adoc[]
 
-  * pname:device is the logical device that shader object was created from.
+  * pname:device is the logical device that the shader object was created
+    from.
   * pname:shader is the shader object to retrieve binary shader code from.
   * pname:pDataSize is a pointer to a code:size_t value related to the size
     of the binary shader code, as described below.
@@ -957,8 +943,7 @@ object(s).
 Implementations are encouraged to share pname:shaderBinaryUUID between
 devices and driver versions to the maximum extent their hardware naturally
 allows, and are *strongly* discouraged from ever changing the
-pname:shaderBinaryUUID for the same hardware except unless absolutely
-necessary.
+pname:shaderBinaryUUID for the same hardware unless absolutely necessary.
 ====
 
 In addition to the shader compatibility guarantees described above, it is
@@ -991,7 +976,7 @@ include::{generated}/api/protos/vkCmdBindShadersEXT.adoc[]
   * pname:pStages is a pointer to an array of elink:VkShaderStageFlagBits
     values specifying one stage per array index that is affected by the
     corresponding value in the pname:pShaders array.
-  * pname:pShaders is a pointer to an array of sname:VkShaderEXT handles
+  * pname:pShaders is a pointer to an array of slink:VkShaderEXT handles
     and/or dlink:VK_NULL_HANDLE values describing the shader binding
     operations to be performed on each stage in pname:pStages.
 
@@ -1101,6 +1086,7 @@ endif::VK_EXT_mesh_shader,VK_NV_mesh_shader[]
   * flink:vkCmdSetPrimitiveTopology
   * flink:vkCmdSetPrimitiveRestartEnable
 
+[[shaders-special-patchListPrimitiveTopology]]
 If a shader is bound to the ename:VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT
 stage, the following command must: have been called in the command buffer
 prior to drawing:
@@ -1119,13 +1105,11 @@ must: have been called in the command buffer prior to drawing:
 
   * flink:vkCmdSetRasterizationSamplesEXT
   * flink:vkCmdSetSampleMaskEXT
-  * flink:vkCmdSetAlphaToCoverageEnableEXT
-  * flink:vkCmdSetAlphaToOneEnableEXT, if the <<features-alphaToOne,
-    alphaToOne>> feature is enabled
   * flink:vkCmdSetPolygonModeEXT
-  * flink:vkCmdSetLineWidth, if the <<drawing-rasterization-input-topology,
-    effective rasterization input topology>> is in the line
-    <<drawing-primitive-topology-class,topology class>>
+  * [[shaders-special-lineTopology]] flink:vkCmdSetLineWidth, if the
+    <<drawing-rasterization-input-topology, effective rasterization input
+    topology>> is in the line <<drawing-primitive-topology-class,topology
+    class>>
   * flink:vkCmdSetCullMode
   * flink:vkCmdSetFrontFace
   * flink:vkCmdSetDepthTestEnable
@@ -1159,14 +1143,19 @@ If a shader is bound to the ename:VK_SHADER_STAGE_FRAGMENT_BIT stage, and
 pname:rasterizerDiscardEnable is ename:VK_FALSE, the following commands
 must: have been called in the command buffer prior to drawing:
 
+  * flink:vkCmdSetAlphaToCoverageEnableEXT
+  * flink:vkCmdSetAlphaToOneEnableEXT, if the <<features-alphaToOne,
+    alphaToOne>> feature is enabled
   * flink:vkCmdSetLogicOpEnableEXT, if the <<features-logicOp,
     pname:logicOp>> feature is enabled
   * flink:vkCmdSetLogicOpEXT, if pname:logicOpEnable is ename:VK_TRUE
-  * flink:vkCmdSetColorBlendEnableEXT and flink:vkCmdSetColorWriteMaskEXT,
+  * [[shaders-special-boundColorAttachment]]
+    flink:vkCmdSetColorBlendEnableEXT and flink:vkCmdSetColorWriteMaskEXT,
     if color attachments are bound, with values set for every color
     attachment in the render pass instance active at draw time
 ifdef::VK_EXT_blend_operation_advanced[]
-  * flink:vkCmdSetColorBlendEquationEXT or
+  * [[shaders-special-colorBlendEnableIndex]]
+    flink:vkCmdSetColorBlendEquationEXT or
     flink:vkCmdSetColorBlendAdvancedEXT,
 endif::VK_EXT_blend_operation_advanced[]
 ifndef::VK_EXT_blend_operation_advanced[]
@@ -1174,10 +1163,11 @@ ifndef::VK_EXT_blend_operation_advanced[]
 endif::VK_EXT_blend_operation_advanced[]
     if color attachments are bound, for every attachment whose index in
     pname:pColorBlendEnables is a pointer to a value of ename:VK_TRUE
-  * flink:vkCmdSetBlendConstants, if any index in pname:pColorBlendEnables
-    is ename:VK_TRUE, and the same index in pname:pColorBlendEquations is a
-    sname:VkColorBlendEquationEXT structure with any elink:VkBlendFactor
-    member with a value of ename:VK_BLEND_FACTOR_CONSTANT_COLOR,
+  * [[shaders-special-colorBlendFactor]] flink:vkCmdSetBlendConstants, if
+    any index in pname:pColorBlendEnables is ename:VK_TRUE, and the same
+    index in pname:pColorBlendEquations is a sname:VkColorBlendEquationEXT
+    structure with any elink:VkBlendFactor member with a value of
+    ename:VK_BLEND_FACTOR_CONSTANT_COLOR,
     ename:VK_BLEND_FACTOR_ONE_MINUS_CONSTANT_COLOR,
     ename:VK_BLEND_FACTOR_CONSTANT_ALPHA, or
     ename:VK_BLEND_FACTOR_ONE_MINUS_CONSTANT_ALPHA
@@ -1218,7 +1208,8 @@ pname:rasterizerDiscardEnable is ename:VK_FALSE, the following commands
 must: have been called in the command buffer prior to drawing:
 
   * flink:vkCmdSetConservativeRasterizationModeEXT
-  * flink:vkCmdSetExtraPrimitiveOverestimationSizeEXT, if
+  * [[shaders-special-conservativeRasterizationMode]]
+    flink:vkCmdSetExtraPrimitiveOverestimationSizeEXT, if
     pname:conservativeRasterizationMode is
     ename:VK_CONSERVATIVE_RASTERIZATION_MODE_OVERESTIMATE_EXT
 endif::VK_EXT_conservative_rasterization[]
@@ -1243,14 +1234,14 @@ endif::VK_EXT_sample_locations[]
 
 ifdef::VK_EXT_provoking_vertex[]
 If the `apiext:VK_EXT_provoking_vertex` extension is enabled, and
-pname:rasterizerDiscardEnable is ename:VK_FALSE, and a shader is bound to
-the ename:VK_SHADER_STAGE_VERTEX_BIT stage, the following command must: have
-been called in the command buffer prior to drawing:
+pname:rasterizerDiscardEnable is ename:VK_FALSE, the following command must:
+have been called in the command buffer prior to drawing:
 
   * flink:vkCmdSetProvokingVertexModeEXT
 endif::VK_EXT_provoking_vertex[]
 
 ifdef::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+[[shaders-special-stippledLineTopology]]
 If any of the <<features-stippledRectangularLines,
 pname:stippledRectangularLines>>, <<features-stippledBresenhamLines,
 pname:stippledBresenhamLines>>, or <<features-stippledSmoothLines,
@@ -1338,7 +1329,8 @@ pname:rasterizerDiscardEnable is ename:VK_FALSE, the following commands
 must: have been called in the command buffer prior to drawing:
 
   * flink:vkCmdSetCoverageModulationModeNV
-  * flink:vkCmdSetCoverageModulationTableEnableNV, if
+  * [[shaders-special-coverageModulationMode]]
+    flink:vkCmdSetCoverageModulationTableEnableNV, if
     pname:coverageModulationMode is not
     ename:VK_COVERAGE_MODULATION_MODE_NONE_NV
   * flink:vkCmdSetCoverageModulationTableNV, if
@@ -1490,6 +1482,11 @@ However, violations of SPIR-V module validation rules may: be detected and
 reported by validation layers when the corresponding pipeline cache entry
 contains <<pipelines-cache-stage-validation-index,stage validation index>>
 entries with SPIR-V module data.
+Such violations, including those that depend on the features or extensions
+enabled on the device, apply to the creation of a pipeline from the
+corresponding pipeline cache entry, as described in <<pipelines-identifier,
+Pipeline Identifier>>, and not to the creation of a device or pipeline cache
+from pipeline cache data containing that entry.
 
 For completeness, this specification also includes the following shader
 module creation valid usage clauses that are expected to be referred to by
@@ -1688,8 +1685,6 @@ include::{generated}/validity/protos/vkDestroyShaderModule.adoc[]
 --
 endif::VKSC_VERSION_1_0[]
 
-
-
 ifdef::VK_EXT_shader_module_identifier[]
 [[shaders-identifiers]]
 == Shader Module Identifiers
@@ -1707,7 +1702,7 @@ include::{generated}/api/protos/vkGetShaderModuleIdentifierEXT.adoc[]
     slink:VkShaderModuleIdentifierEXT.
 
 The identifier returned by the implementation must: only depend on
-pname:shaderIdentifierAlgorithmUUID and information provided in the
+pname:shaderModuleIdentifierAlgorithmUUID and information provided in the
 slink:VkShaderModuleCreateInfo which created pname:shaderModule.
 The implementation may: return equal identifiers for two different
 slink:VkShaderModuleCreateInfo structures if the difference does not affect
@@ -1721,7 +1716,7 @@ identifier.
 .Valid Usage
 ****
   * [[VUID-vkGetShaderModuleIdentifierEXT-shaderModuleIdentifier-06884]]
-    <<features-shaderModuleIdentifier, pname:shaderModuleIdentifier>>
+    The <<features-shaderModuleIdentifier, pname:shaderModuleIdentifier>>
     feature must: be enabled
 ****
 
@@ -1743,8 +1738,8 @@ include::{generated}/api/protos/vkGetShaderModuleCreateInfoIdentifierEXT.adoc[]
   * pname:pIdentifier is a pointer to the returned
     slink:VkShaderModuleIdentifierEXT.
 
-The identifier returned by implementation must: only depend on
-pname:shaderIdentifierAlgorithmUUID and information provided in the
+The identifier returned by the implementation must: only depend on
+pname:shaderModuleIdentifierAlgorithmUUID and information provided in the
 slink:VkShaderModuleCreateInfo.
 The implementation may: return equal identifiers for two different
 slink:VkShaderModuleCreateInfo structures if the difference does not affect
@@ -1764,7 +1759,7 @@ structures.
 .Valid Usage
 ****
   * [[VUID-vkGetShaderModuleCreateInfoIdentifierEXT-shaderModuleIdentifier-06885]]
-    <<features-shaderModuleIdentifier, pname:shaderModuleIdentifier>>
+    The <<features-shaderModuleIdentifier, pname:shaderModuleIdentifier>>
     feature must: be enabled
 ****
 
@@ -1820,7 +1815,7 @@ Before a shader can be used it must: be first bound to the command buffer.
 Calling flink:vkCmdBindPipeline binds all stages corresponding to the
 elink:VkPipelineBindPoint.
 ifdef::VK_EXT_shader_object[]
-Calling flink:vkCmdBindShadersEXT binds all stages in pname:pStages
+Calling flink:vkCmdBindShadersEXT binds all stages in pname:pStages.
 endif::VK_EXT_shader_object[]
 
 The following table describes the relationship between shader stages and
@@ -2117,7 +2112,7 @@ Robust buffer access can: be enabled by
 ifdef::VK_COMPUTE_VERSION_1_4,VK_EXT_pipeline_robustness[]
 specifying ename:VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS
 in slink:VkPipelineRobustnessCreateInfo, or specifying
-ename:VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DEVICE_DEFAULT and enabling the
+ename:VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DEVICE_DEFAULT and enabling
 endif::VK_COMPUTE_VERSION_1_4,VK_EXT_pipeline_robustness[]
 the <<features-robustBufferAccess,pname:robustBufferAccess>> feature.
 
@@ -2248,7 +2243,7 @@ ifdef::VK_COMPUTE_VERSION_1_4,VK_EXT_pipeline_robustness[]
 specifying
 ename:VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS_2 in
 slink:VkPipelineRobustnessCreateInfo, or specifying
-ename:VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DEVICE_DEFAULT and enabling the
+ename:VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DEVICE_DEFAULT and enabling
 endif::VK_COMPUTE_VERSION_1_4,VK_EXT_pipeline_robustness[]
 the <<features-robustBufferAccess,pname:robustBufferAccess2>> feature.
 
@@ -2361,7 +2356,7 @@ Robust image access can: be enabled by
 ifdef::VK_COMPUTE_VERSION_1_4,VK_EXT_pipeline_robustness[]
 specifying ename:VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS
 in slink:VkPipelineRobustnessCreateInfo, or specifying
-ename:VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_DEVICE_DEFAULT and enabling the
+ename:VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_DEVICE_DEFAULT and enabling
 endif::VK_COMPUTE_VERSION_1_4,VK_EXT_pipeline_robustness[]
 the <<features-robustImageAccess,pname:robustImageAccess>> feature.
 
@@ -2403,7 +2398,7 @@ Robust image access 2 can: be enabled by
 ifdef::VK_COMPUTE_VERSION_1_4,VK_EXT_pipeline_robustness[]
 specifying ename:VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS_2
 in slink:VkPipelineRobustnessCreateInfo, or specifying
-ename:VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_DEVICE_DEFAULT and enabling the
+ename:VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_DEVICE_DEFAULT and enabling
 endif::VK_COMPUTE_VERSION_1_4,VK_EXT_pipeline_robustness[]
 the <<features-robustImageAccess2,pname:robustImageAccess2>> feature.
 
@@ -2576,8 +2571,8 @@ ifdef::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
 Task shaders operate in conjunction with the mesh shaders to produce a
 collection of primitives that will be processed by subsequent stages of the
 graphics pipeline.
-Its primary purpose is to create a variable amount of subsequent mesh shader
-invocations.
+Their primary purpose is to create a variable amount of subsequent mesh
+shader invocations.
 
 Task shaders are invoked via the execution of the
 <<drawing-mesh-shading,programmable mesh shading>> pipeline.
@@ -2684,12 +2679,12 @@ The only inputs available to the cluster culling shader are variables
 identifying the specific workgroup and invocation.
 
 Cluster Culling shaders operate in workgroups to perform cluster-based
-culling and produce zero or more cluster drawing command that will be
+culling and produce zero or more cluster drawing commands that will be
 processed by subsequent stages of the graphics pipeline.
 
 The Cluster Drawing Command (CDC) is very similar to the MDI command,
-invocations in workgroup can emit zero of more CDC to draw zero or more
-visible cluster.
+invocations in workgroup can emit zero or more CDC to draw zero or more
+visible clusters.
 
 
 === Cluster Culling Shader Execution
@@ -2771,8 +2766,8 @@ The input patch is sized according to the pname:patchControlPoints member of
 slink:VkPipelineTessellationStateCreateInfo, as part of input assembly.
 
 ifdef::VK_EXT_extended_dynamic_state2,VK_EXT_shader_object[]
-The input patch can also be dynamically sized with pname:patchControlPoints
-parameter of flink:vkCmdSetPatchControlPointsEXT.
+The input patch can also be dynamically sized with the
+pname:patchControlPoints parameter of flink:vkCmdSetPatchControlPointsEXT.
 
 [open,refpage='vkCmdSetPatchControlPointsEXT',desc='Specify the number of control points per patch dynamically for a command buffer',type='protos']
 --
@@ -2973,7 +2968,7 @@ ray-primitive intersections and report them.
 To report an intersection, the shader calls the code:OpReportIntersectionKHR
 instruction.
 
-An intersection shader communicates with any-hit and closest shaders by
+An intersection shader communicates with any-hit and closest hit shaders by
 generating attribute values that they can: read.
 Intersection shaders cannot: read or modify the ray payload.
 
@@ -3187,7 +3182,7 @@ or code:OpUntypedVariableKHR
 endif::VK_KHR_shader_untyped_pointers[]
 instruction, which results in a pointer code:x to that object.
 A specific entry point in a SPIR-V module is said to _statically use_ that
-object if that entry point's call tree contains a function containing a
+object if that entry point's call tree contains a function containing an
 instruction with code:x as an code:id operand.
 A shader entry point also _statically uses_ any variables explicitly
 declared in its interface.
@@ -3400,6 +3395,11 @@ Buffer Layout>> rules, and with code:Boolean values considered as 32-bit
 integer values for the purpose of this calculation.
 (This is equivalent to using the GLSL std430 layout rules.)
 
+For SPIR-V version 1.4 and later, only variables declared with the
+code:Workgroup storage class that are listed in the interface of the
+code:OpEntryPoint are counted.
+Before SPIR-V version 1.4, all variables declared with the code:Workgroup
+storage class in the module are counted.
 
 ifdef::VK_COMPUTE_VERSION_1_1[]
 [[shaders-scope-subgroup]]
@@ -3439,7 +3439,7 @@ Values that are guaranteed to be uniform for a given command or sub command
 may then not be uniform for the subgroup, and vice versa.
 As such, applications must take care when dealing with mixed uniformity.
 
-A somewhat common example of this would something like trying to optimize
+A somewhat common example of this would be something like trying to optimize
 access to per-draw data using subgroup operations:
 
 [source,glsl]
@@ -3450,7 +3450,7 @@ flat in int vDrawID; // Passed through from vertex shader
 
 void main()
 {
-    uint local_draw_data = subgroupBroadcastFirst(draw_data[local_draw_data]);
+    uint local_draw_data = subgroupBroadcastFirst(draw_data[vDrawID]);
 }
 ----
 
@@ -3972,6 +3972,231 @@ SPIR-V defines the types and instructions, but does not specify rules about
 what sizes/combinations are valid, and it is expected that different
 implementations may: support different sizes.
 
+ifdef::VK_EXT_cooperative_matrix_maintenance1[]
+[open,refpage='vkGetPhysicalDeviceCooperativeMatrixProperties2EXT',desc='Returns properties describing what cooperative matrix types are supported',type='protos']
+--
+To enumerate the supported cooperative matrix types and operations, call:
+
+include::{generated}/api/protos/vkGetPhysicalDeviceCooperativeMatrixProperties2EXT.adoc[]
+
+  * pname:physicalDevice is the physical device.
+  * pname:pCooperativeMatrixInfo is a pointer to a
+    slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT structure describing
+    which cooperative matrix properties to query.
+  * pname:pPropertyCount is a pointer to an integer related to the number of
+    cooperative matrix properties available or queried.
+  * pname:pProperties is either `NULL` or a pointer to an array of
+    slink:VkCooperativeMatrixProperties2EXT structures.
+
+If pname:pProperties is `NULL`, then the number of cooperative matrix
+properties available is returned in pname:pPropertyCount.
+Otherwise, pname:pPropertyCount must: point to a variable set by the
+application to the number of elements in the pname:pProperties array, and on
+return the variable is overwritten with the number of structures actually
+written to pname:pProperties.
+If pname:pPropertyCount is less than the number of cooperative matrix
+properties available, at most pname:pPropertyCount structures will be
+written, and ename:VK_INCOMPLETE will be returned instead of
+ename:VK_SUCCESS, to indicate that not all the available cooperative matrix
+properties were returned.
+
+The implementation must: not return pname:pPropertyCount equal to `0` for
+the following parameters, when
+slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:flags does not
+contain ename:VK_COOPERATIVE_MATRIX_SATURATING_ACCUMULATION_BIT_EXT:
+
+  * pname:scope equals ename:VK_SCOPE_SUBGROUP_KHR and pname:subgroupSize is
+    `0`
+  * pname:scope equals ename:VK_SCOPE_SUBGROUP_KHR and pname:subgroupSize is
+    equal to slink:VkPhysicalDeviceSubgroupProperties::pname:subgroupSize
+ifdef::VK_NV_cooperative_matrix2[]
+  * if the <<features-cooperativeMatrixWorkgroupScope,
+    slink:VkPhysicalDeviceCooperativeMatrix2FeaturesNV::pname:cooperativeMatrixWorkgroupScope>>
+    feature is supported: pname:scope equals ename:VK_SCOPE_WORKGROUP_KHR,
+    pname:invocations is any power of two between
+    slink:VkPhysicalDeviceSubgroupProperties::pname:subgroupSize and
+    <<limits-cooperativeMatrixWorkgroupScopeMaxWorkgroupSize,
+    pname:cooperativeMatrixWorkgroupScopeMaxWorkgroupSize>> inclusive, and
+    pname:subgroupSize is either `0` or equal to
+    slink:VkPhysicalDeviceSubgroupProperties::pname:subgroupSize
+endif::VK_NV_cooperative_matrix2[]
+
+For each of the above required parameters, at least one property must: be
+returned for each of the following combinations of component types:
+
+  * pname:AType and pname:BType are ename:VK_COMPONENT_TYPE_FLOAT16_KHR,
+    pname:CType and pname:ResultType are either both
+    ename:VK_COMPONENT_TYPE_FLOAT16_KHR or both
+    ename:VK_COMPONENT_TYPE_FLOAT32_KHR
+  * pname:AType and pname:BType are ename:VK_COMPONENT_TYPE_UINT8_KHR,
+    pname:CType and pname:ResultType are either both
+    ename:VK_COMPONENT_TYPE_UINT32_KHR or both
+    ename:VK_COMPONENT_TYPE_SINT32_KHR
+  * pname:AType and pname:BType are ename:VK_COMPONENT_TYPE_SINT8_KHR,
+    pname:CType and pname:ResultType are ename:VK_COMPONENT_TYPE_SINT32_KHR
+
+.Valid Usage
+****
+  * [[VUID-vkGetPhysicalDeviceCooperativeMatrixProperties2EXT-cooperativeMatrixProperties2-13371]]
+    The
+    <<features-cooperativeMatrixProperties2EXT,pname:cooperativeMatrixProperties2>>
+    feature must: be supported by pname:physicalDevice
+****
+
+include::{generated}/validity/protos/vkGetPhysicalDeviceCooperativeMatrixProperties2EXT.adoc[]
+--
+
+[open,refpage='VkPhysicalDeviceCooperativeMatrixInfo2EXT',desc='Structure specifying cooperative matrix properties info',type='structs']
+--
+The sname:VkPhysicalDeviceCooperativeMatrixInfo2EXT structure is defined as:
+
+include::{generated}/api/structs/VkPhysicalDeviceCooperativeMatrixInfo2EXT.adoc[]
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * pname:scope is the scope of the matrices, of type elink:VkScopeKHR.
+  * pname:invocations is the number of invocations within the local
+    workgroup.
+    pname:invocations is ignored unless pname:scope is
+    ename:VK_SCOPE_WORKGROUP_KHR.
+  * pname:subgroupSize is the size of the subgroup.
+  * pname:flags is a bitmask of elink:VkCooperativeMatrixFlagBitsEXT
+    selecting which class of matrix properties are being queried.
+
+If pname:subgroupSize is equal to `0`, then the properties returned will be
+valid for use with shaders that execute with a varying subgroup size, and
+the returned properties are not guaranteed to be valid for any specific
+effective subgroup size.
+
+ifdef::VK_NV_cooperative_matrix2[]
+If pname:scope is ename:VK_SCOPE_WORKGROUP_KHR, pname:invocations specifies
+the number of invocations in the local workgroup, otherwise the properties
+returned will be valid for all supported local workgroup sizes.
+
+[NOTE]
+====
+If pname:scope is ename:VK_SCOPE_WORKGROUP_KHR scope, the retrieved
+properties will only be valid for shaders in which pname:invocations is a
+multiple of the shader's effective subgroup size.
+====
+endif::VK_NV_cooperative_matrix2[]
+
+ifdef::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+[NOTE]
+====
+The intended usage of pname:subgroupSize is:
+
+  * If the matrix will be used with a pipeline that enables
+    ename:VK_PIPELINE_SHADER_STAGE_CREATE_ALLOW_VARYING_SUBGROUP_SIZE_BIT
+ifdef::VK_EXT_shader_object[]
+    or a shader that enables
+    ename:VK_SHADER_CREATE_ALLOW_VARYING_SUBGROUP_SIZE_BIT_EXT,
+endif::VK_EXT_shader_object[]
+    or a SPIR-V module version 1.6 or later with no required subgroup size
+    specified, the application should query the properties with
+    pname:subgroupSize equal to `0`, since the effective subgroup size is
+    not known at pipeline creation time.
+  * If the matrix will be used with a shader whose subgroup size is forced
+    via slink:VkPipelineShaderStageRequiredSubgroupSizeCreateInfo,
+ifdef::VK_EXT_shader_object[]
+    or slink:VkShaderRequiredSubgroupSizeCreateInfoEXT for shader objects,
+endif::VK_EXT_shader_object[]
+    the application should query with pname:subgroupSize equal to the
+    required value.
+  * Otherwise (the SPIR-V module version is less than 1.6, and the shader
+    neither requests a specific subgroup size nor allows it to vary), the
+    effective subgroup size is
+    slink:VkPhysicalDeviceSubgroupProperties::pname:subgroupSize, and the
+    application should query with that value.
+endif::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+====
+
+.Valid Usage
+****
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-scope-13372]]
+    pname:scope must: equal ename:VK_SCOPE_SUBGROUP_KHR
+ifdef::VK_NV_cooperative_matrix2[]
+    or ename:VK_SCOPE_WORKGROUP_KHR
+endif::VK_NV_cooperative_matrix2[]
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-cooperativeMatrixWorkgroupScope-13373]]
+ifdef::VK_NV_cooperative_matrix2[]
+    If the <<features-cooperativeMatrixWorkgroupScope,
+    slink:VkPhysicalDeviceCooperativeMatrix2FeaturesNV::pname:cooperativeMatrixWorkgroupScope>>
+    feature is not supported,
+endif::VK_NV_cooperative_matrix2[]
+    pname:scope must: not equal ename:VK_SCOPE_WORKGROUP_KHR
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-subgroupSize-13374]]
+    If pname:subgroupSize does not equal `0`, pname:subgroupSize must: be a
+    power of two
+ifdef::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-scope-13375]]
+    If pname:scope is ename:VK_SCOPE_SUBGROUP_KHR, pname:subgroupSize does
+    not equal `0`, and the
+    <<features-subgroupSizeControl,pname:subgroupSizeControl>> feature is
+    supported, pname:subgroupSize must: be greater than or equal to
+    <<limits-minSubgroupSize, pname:minSubgroupSize>>
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-scope-13376]]
+    If pname:scope is ename:VK_SCOPE_SUBGROUP_KHR and the
+    <<features-subgroupSizeControl,pname:subgroupSizeControl>> feature is
+    supported, pname:subgroupSize must: be less than or equal to
+    <<limits-maxSubgroupSize, pname:maxSubgroupSize>>
+endif::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-scope-13377]]
+    If pname:scope is ename:VK_SCOPE_SUBGROUP_KHR,
+ifdef::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+    the <<features-subgroupSizeControl,pname:subgroupSizeControl>> feature
+    is not supported,
+endif::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+    and pname:subgroupSize does not equal `0`, pname:subgroupSize must: be
+    equal to slink:VkPhysicalDeviceSubgroupProperties::pname:subgroupSize
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-invocations-13378]]
+    If scope is ename:VK_SCOPE_WORKGROUP_KHR, pname:invocations must: be a
+    power of two
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-subgroupSize-13379]]
+    If scope is ename:VK_SCOPE_WORKGROUP_KHR, and pname:subgroupSize does
+    not equal `0`, pname:invocations must: be a multiple of
+    pname:subgroupSize
+ifdef::VK_NV_cooperative_matrix2[]
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-scope-13380]]
+    If pname:scope is ename:VK_SCOPE_WORKGROUP_KHR, pname:invocations must:
+    be less than or equal to
+    <<limits-cooperativeMatrixWorkgroupScopeMaxWorkgroupSize,pname:cooperativeMatrixWorkgroupScopeMaxWorkgroupSize>>
+endif::VK_NV_cooperative_matrix2[]
+  * [[VUID-VkPhysicalDeviceCooperativeMatrixInfo2EXT-invocations-13381]]
+    If scope is not ename:VK_SCOPE_WORKGROUP_KHR, pname:invocations must: be
+    equal to `0`
+****
+
+include::{generated}/validity/structs/VkPhysicalDeviceCooperativeMatrixInfo2EXT.adoc[]
+--
+
+[open,refpage='VkCooperativeMatrixFlagBitsEXT',desc='Bitmask specifying which class of cooperative matrix properties to query',type='enums']
+--
+Bits which can: be set in
+slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:flags to select the
+class of cooperative matrix properties being queried are:
+
+include::{generated}/api/enums/VkCooperativeMatrixFlagBitsEXT.adoc[]
+
+  * ename:VK_COOPERATIVE_MATRIX_SATURATING_ACCUMULATION_BIT_EXT specifies
+    that the query returns properties for which the shader must: use the
+    code:SaturatingAccumulation operand on
+    code:OpCooperativeMatrixMulAddKHR.
+    If this bit is not set, the query returns properties for which the
+    shader must: not use the code:SaturatingAccumulation operand on
+    code:OpCooperativeMatrixMulAddKHR.
+--
+
+[open,refpage='VkCooperativeMatrixFlagsEXT',desc='Bitmask of VkCooperativeMatrixFlagBitsEXT',type='flags']
+--
+include::{generated}/api/flags/VkCooperativeMatrixFlagsEXT.adoc[]
+
+tlink:VkCooperativeMatrixFlagsEXT is a bitmask type for setting a mask of
+zero or more elink:VkCooperativeMatrixFlagBitsEXT.
+--
+endif::VK_EXT_cooperative_matrix_maintenance1[]
+
 ifdef::VK_KHR_cooperative_matrix[]
 [open,refpage='vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR',desc='Returns properties describing what cooperative matrix types are supported',type='protos']
 --
@@ -4021,7 +4246,7 @@ Otherwise, pname:pPropertyCount must: point to a variable set by the
 application to the number of elements in the pname:pProperties array, and on
 return the variable is overwritten with the number of structures actually
 written to pname:pProperties.
-If pname:pPropertyCount is less than the number flexible dimensions
+If pname:pPropertyCount is less than the number of flexible dimensions
 properties available, at most pname:pPropertyCount structures will be
 written, and ename:VK_INCOMPLETE will be returned instead of
 ename:VK_SUCCESS, to indicate that not all the available flexible dimensions
@@ -4104,6 +4329,45 @@ endif::VK_NV_cooperative_matrix[]
 
 A matrix multiply with these dimensions is known as an _MxNxK_ matrix
 multiply.
+
+ifdef::VK_EXT_cooperative_matrix_maintenance1[]
+[open,refpage='VkCooperativeMatrixProperties2EXT',desc='Structure specifying cooperative matrix properties',type='structs']
+--
+The sname:VkCooperativeMatrixProperties2EXT structure is defined as:
+
+include::{generated}/api/structs/VkCooperativeMatrixProperties2EXT.adoc[]
+
+  * pname:sType is a elink:VkStructureType value identifying this structure.
+  * pname:pNext is `NULL` or a pointer to a structure extending this
+    structure.
+  * pname:MGranularity is the granularity of the number of rows in matrices
+    code:A, code:C, and code:Result.
+    The rows must: be an integer multiple of this value.
+  * pname:KGranularity is the granularity of columns in matrix code:A and
+    rows in matrix code:B.
+    The columns/rows must: be an integer multiple of this value.
+  * pname:NGranularity is the granularity of columns in matrices code:B,
+    code:C, code:Result.
+    The columns must: be an integer multiple of this value.
+  * pname:AType is the component type of matrix code:A, of type
+    elink:VkComponentTypeKHR.
+  * pname:BType is the component type of matrix code:B, of type
+    elink:VkComponentTypeKHR.
+  * pname:CType is the component type of matrix code:C, of type
+    elink:VkComponentTypeKHR.
+  * pname:ResultType is the component type of matrix code:Result, of type
+    elink:VkComponentTypeKHR.
+
+If some types are preferred over other types (e.g. for performance), they
+should: appear earlier in the list enumerated by
+flink:vkGetPhysicalDeviceCooperativeMatrixProperties2EXT.
+
+At least one entry in the list must: have power of two values for all of
+pname:MGranularity, pname:KGranularity, and pname:NGranularity.
+
+include::{generated}/validity/structs/VkCooperativeMatrixProperties2EXT.adoc[]
+--
+endif::VK_EXT_cooperative_matrix_maintenance1[]
 
 ifdef::VK_KHR_cooperative_matrix[]
 [open,refpage='VkCooperativeMatrixPropertiesKHR',desc='Structure specifying cooperative matrix properties',type='structs']
@@ -4351,6 +4615,338 @@ endif::VK_EXT_shader_ocp_microscaling_types[]
 endif::VK_NV_cooperative_matrix,VK_KHR_cooperative_matrix,VK_NV_cooperative_vector[]
 
 
+ifdef::VK_KHR_cooperative_matrix[]
+[[shaders-cooperative-matrix-property-matching]]
+=== Cooperative Matrix Property Matching
+
+Cooperative matrix types and instructions match cooperative matrix
+properties as defined in this section.
+
+[[shaders-cooperative-matrix-properties-khr-matching]]
+==== VkCooperativeMatrixPropertiesKHR Matching
+
+The following rules define how cooperative matrix types and instructions
+match a slink:VkCooperativeMatrixPropertiesKHR structure returned by
+flink:vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR.
+
+[[shaders-cooperative-matrix-properties-khr-type-matching]]
+===== VkCooperativeMatrixPropertiesKHR Type Matching
+
+An code:OpTypeCooperativeMatrixKHR type matches a
+slink:VkCooperativeMatrixPropertiesKHR structure if all of the following
+conditions are satisfied:
+
+  * Its scope matches slink:VkCooperativeMatrixPropertiesKHR::pname:scope.
+  * If code:Use is code:MatrixA, its number of rows matches
+    slink:VkCooperativeMatrixPropertiesKHR::pname:MSize, its number of
+    columns matches slink:VkCooperativeMatrixPropertiesKHR::pname:KSize, and
+    its component type matches
+    slink:VkCooperativeMatrixPropertiesKHR::pname:AType.
+  * If code:Use is code:MatrixB, its number of rows matches
+    slink:VkCooperativeMatrixPropertiesKHR::pname:KSize, its number of
+    columns matches slink:VkCooperativeMatrixPropertiesKHR::pname:NSize, and
+    its component type matches
+    slink:VkCooperativeMatrixPropertiesKHR::pname:BType.
+  * If code:Use is code:MatrixAccumulator, its number of rows matches
+    slink:VkCooperativeMatrixPropertiesKHR::pname:MSize, its number of
+    columns matches slink:VkCooperativeMatrixPropertiesKHR::pname:NSize, and
+    its component type matches either
+    slink:VkCooperativeMatrixPropertiesKHR::pname:CType or
+    slink:VkCooperativeMatrixPropertiesKHR::pname:ResultType.
+
+[[shaders-cooperative-matrix-properties-khr-muladd-matching]]
+===== VkCooperativeMatrixPropertiesKHR Multiply-Add Matching
+
+The operands of an code:OpCooperativeMatrixMulAddKHR instruction match a
+slink:VkCooperativeMatrixPropertiesKHR structure if all of the following
+conditions are satisfied:
+
+  * The type of code:A has code:Rows matching
+    slink:VkCooperativeMatrixPropertiesKHR::pname:MSize, code:Columns
+    matching slink:VkCooperativeMatrixPropertiesKHR::pname:KSize, code:Use
+    equal to code:MatrixAKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixPropertiesKHR::pname:AType.
+  * The type of code:B has code:Rows matching
+    slink:VkCooperativeMatrixPropertiesKHR::pname:KSize, code:Columns
+    matching slink:VkCooperativeMatrixPropertiesKHR::pname:NSize, code:Use
+    equal to code:MatrixBKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixPropertiesKHR::pname:BType.
+  * The type of code:C has code:Rows matching
+    slink:VkCooperativeMatrixPropertiesKHR::pname:MSize, code:Columns
+    matching slink:VkCooperativeMatrixPropertiesKHR::pname:NSize, code:Use
+    equal to code:MatrixAccumulatorKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixPropertiesKHR::pname:CType.
+  * The type of code:Result has code:Rows matching
+    slink:VkCooperativeMatrixPropertiesKHR::pname:MSize, code:Columns
+    matching slink:VkCooperativeMatrixPropertiesKHR::pname:NSize, code:Use
+    equal to code:MatrixAccumulatorKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixPropertiesKHR::pname:ResultType.
+  * code:MatrixASignedComponents is used if and only if
+    slink:VkCooperativeMatrixPropertiesKHR::pname:AType is a signed integer
+    type.
+  * code:MatrixBSignedComponents is used if and only if
+    slink:VkCooperativeMatrixPropertiesKHR::pname:BType is a signed integer
+    type.
+  * code:MatrixCSignedComponents is used if and only if
+    slink:VkCooperativeMatrixPropertiesKHR::pname:CType is a signed integer
+    type.
+  * code:MatrixResultSignedComponents is used if and only if
+    slink:VkCooperativeMatrixPropertiesKHR::pname:ResultType is a signed
+    integer type.
+  * code:SaturatingAccumulationKHR is used if and only if
+    slink:VkCooperativeMatrixPropertiesKHR::pname:saturatingAccumulation is
+    ename:VK_TRUE.
+  * code:SaturatingAccumulationKHR is not used if and only if
+    slink:VkCooperativeMatrixPropertiesKHR::pname:saturatingAccumulation is
+    ename:VK_FALSE.
+  * The scope of all cooperative matrix operands matches
+    slink:VkCooperativeMatrixPropertiesKHR::pname:scope.
+
+ifdef::VK_EXT_cooperative_matrix_maintenance1[]
+[[shaders-cooperative-matrix-properties2-matching]]
+==== VkCooperativeMatrixProperties2EXT Matching
+
+The following rules define how cooperative matrix types and instructions
+match a slink:VkCooperativeMatrixProperties2EXT structure returned by
+flink:vkGetPhysicalDeviceCooperativeMatrixProperties2EXT.
+
+[[shaders-cooperative-matrix-properties2-query-matching]]
+===== VkPhysicalDeviceCooperativeMatrixInfo2EXT Query Applicability
+
+A query using a slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT structure is
+applicable to a cooperative matrix type in a shader if all of the following
+conditions are satisfied:
+
+  * slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:scope matches the
+    type's scope.
+  * If slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:scope is
+    ename:VK_SCOPE_WORKGROUP_KHR,
+    slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:invocations
+    matches the number of invocations in the local workgroup.
+ifdef::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+  * If the shader was created with
+    ename:VK_PIPELINE_SHADER_STAGE_CREATE_ALLOW_VARYING_SUBGROUP_SIZE_BIT
+ifdef::VK_EXT_shader_object[]
+    or ename:VK_SHADER_CREATE_ALLOW_VARYING_SUBGROUP_SIZE_BIT_EXT
+endif::VK_EXT_shader_object[]
+    set, or if the SPIR-V module is version 1.6 or later and no structure
+    specifying a required subgroup size was chained,
+    slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:subgroupSize is
+    `0`.
+  * If a structure specifying a required subgroup size was chained, or if
+    the SPIR-V module is less than version 1.6 and the shader was not
+    created with
+    ename:VK_PIPELINE_SHADER_STAGE_CREATE_ALLOW_VARYING_SUBGROUP_SIZE_BIT
+ifdef::VK_EXT_shader_object[]
+    or ename:VK_SHADER_CREATE_ALLOW_VARYING_SUBGROUP_SIZE_BIT_EXT
+endif::VK_EXT_shader_object[]
+    set, slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:subgroupSize
+    equals the shader's effective subgroup size.
+endif::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+ifndef::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+  * slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:subgroupSize
+    equals the shader's effective subgroup size.
+endif::VK_VERSION_1_3,VK_EXT_subgroup_size_control[]
+
+[[shaders-cooperative-matrix-properties2-type-matching]]
+===== VkCooperativeMatrixProperties2EXT Type Matching
+
+An code:OpTypeCooperativeMatrixKHR type in a shader matches a
+slink:VkCooperativeMatrixProperties2EXT structure returned by a query if all
+of the following conditions are satisfied:
+
+  * The query is applicable to the type in the shader as defined in
+    <<shaders-cooperative-matrix-properties2-query-matching>>.
+  * If code:Use is code:MatrixA, its number of rows is a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:MGranularity, its number
+    of columns is a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:KGranularity, and its
+    component type matches
+    slink:VkCooperativeMatrixProperties2EXT::pname:AType.
+  * If code:Use is code:MatrixB, its number of rows is a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:KGranularity, its number
+    of columns is a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:NGranularity, and its
+    component type matches
+    slink:VkCooperativeMatrixProperties2EXT::pname:BType.
+  * If code:Use is code:MatrixAccumulator, its number of rows is a multiple
+    of slink:VkCooperativeMatrixProperties2EXT::pname:MGranularity, its
+    number of columns is a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:NGranularity, and its
+    component type matches either
+    slink:VkCooperativeMatrixProperties2EXT::pname:CType or
+    slink:VkCooperativeMatrixProperties2EXT::pname:ResultType.
+ifdef::VK_NV_cooperative_matrix2[]
+  * If the <<features-cooperativeMatrixFlexibleDimensions,
+    pname:cooperativeMatrixFlexibleDimensions>> feature is not enabled, the
+    dimensions match the granularities exactly.
+endif::VK_NV_cooperative_matrix2[]
+ifndef::VK_NV_cooperative_matrix2[]
+  * The dimensions match the granularities exactly.
+endif::VK_NV_cooperative_matrix2[]
+
+[[shaders-cooperative-matrix-properties2-muladd-matching]]
+===== VkCooperativeMatrixProperties2EXT Multiply-Add Matching
+
+The operands of an code:OpCooperativeMatrixMulAddKHR instruction in a shader
+match a slink:VkCooperativeMatrixProperties2EXT structure returned by a
+query if all of the following conditions are satisfied:
+
+  * The query is applicable to every cooperative matrix operand type in the
+    shader as defined in
+    <<shaders-cooperative-matrix-properties2-query-matching>>.
+  * The type of code:A has code:Rows that are a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:MGranularity,
+    code:Columns that are a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:KGranularity, code:Use
+    equal to code:MatrixAKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixProperties2EXT::pname:AType.
+  * The type of code:B has code:Rows that are a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:KGranularity,
+    code:Columns that are a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:NGranularity, code:Use
+    equal to code:MatrixBKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixProperties2EXT::pname:BType.
+  * The type of code:C has code:Rows that are a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:MGranularity,
+    code:Columns that are a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:NGranularity, code:Use
+    equal to code:MatrixAccumulatorKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixProperties2EXT::pname:CType.
+  * The type of code:Result has code:Rows that are a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:MGranularity,
+    code:Columns that are a multiple of
+    slink:VkCooperativeMatrixProperties2EXT::pname:NGranularity, code:Use
+    equal to code:MatrixAccumulatorKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixProperties2EXT::pname:ResultType.
+  * code:MatrixASignedComponents is used if and only if
+    slink:VkCooperativeMatrixProperties2EXT::pname:AType is a signed integer
+    type.
+  * code:MatrixBSignedComponents is used if and only if
+    slink:VkCooperativeMatrixProperties2EXT::pname:BType is a signed integer
+    type.
+  * code:MatrixCSignedComponents is used if and only if
+    slink:VkCooperativeMatrixProperties2EXT::pname:CType is a signed integer
+    type.
+  * code:MatrixResultSignedComponents is used if and only if
+    slink:VkCooperativeMatrixProperties2EXT::pname:ResultType is a signed
+    integer type.
+  * code:SaturatingAccumulationKHR is used if and only if
+    slink:VkPhysicalDeviceCooperativeMatrixInfo2EXT::pname:flags contains
+    ename:VK_COOPERATIVE_MATRIX_SATURATING_ACCUMULATION_BIT_EXT.
+ifdef::VK_NV_cooperative_matrix2[]
+  * If the <<features-cooperativeMatrixFlexibleDimensions,
+    pname:cooperativeMatrixFlexibleDimensions>> feature is not enabled, the
+    dimensions match the granularities exactly.
+endif::VK_NV_cooperative_matrix2[]
+ifndef::VK_NV_cooperative_matrix2[]
+  * The dimensions match the granularities exactly.
+endif::VK_NV_cooperative_matrix2[]
+endif::VK_EXT_cooperative_matrix_maintenance1[]
+
+ifdef::VK_NV_cooperative_matrix2[]
+[[shaders-cooperative-matrix-flexible-dimensions-properties-matching]]
+==== VkCooperativeMatrixFlexibleDimensionsPropertiesNV Matching
+
+The following rules define how cooperative matrix types and instructions
+match a slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV structure
+returned by
+flink:vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV.
+
+[[shaders-cooperative-matrix-flexible-dimensions-properties-type-matching]]
+===== VkCooperativeMatrixFlexibleDimensionsPropertiesNV Type Matching
+
+An code:OpTypeCooperativeMatrixKHR type matches a
+slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV structure if all of
+the following conditions are satisfied:
+
+  * Its scope matches
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:scope.
+  * If code:Use is code:MatrixA, its number of rows is a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:MGranularity,
+    its number of columns is a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:KGranularity,
+    and its component type matches
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:AType.
+  * If code:Use is code:MatrixB, its number of rows is a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:KGranularity,
+    its number of columns is a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:NGranularity,
+    and its component type matches
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:BType.
+  * If code:Use is code:MatrixAccumulator, its number of rows is a multiple
+    of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:MGranularity,
+    its number of columns is a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:NGranularity,
+    and its component type matches either
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:CType or
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:ResultType.
+  * If its scope is ename:VK_SCOPE_WORKGROUP_KHR, the number of invocations
+    in the local workgroup matches
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:workgroupInvocations.
+
+[[shaders-cooperative-matrix-flexible-dimensions-properties-muladd-matching]]
+===== VkCooperativeMatrixFlexibleDimensionsPropertiesNV Multiply-Add Matching
+
+The operands of an code:OpCooperativeMatrixMulAddKHR instruction match a
+slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV structure if all of
+the following conditions are satisfied:
+
+  * The type of code:A has code:Rows that are a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:MGranularity,
+    code:Columns that are a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:KGranularity,
+    code:Use equal to code:MatrixAKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:AType.
+  * The type of code:B has code:Rows that are a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:KGranularity,
+    code:Columns that are a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:NGranularity,
+    code:Use equal to code:MatrixBKHR, and code:ComponentType matching
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:BType.
+  * The type of code:C has code:Rows that are a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:MGranularity,
+    code:Columns that are a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:NGranularity,
+    code:Use equal to code:MatrixAccumulatorKHR, and code:ComponentType
+    matching
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:CType.
+  * The type of code:Result has code:Rows that are a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:MGranularity,
+    code:Columns that are a multiple of
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:NGranularity,
+    code:Use equal to code:MatrixAccumulatorKHR, and code:ComponentType
+    matching
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:ResultType.
+  * code:MatrixASignedComponents is used if and only if
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:AType is
+    a signed integer type.
+  * code:MatrixBSignedComponents is used if and only if
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:BType is
+    a signed integer type.
+  * code:MatrixCSignedComponents is used if and only if
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:CType is
+    a signed integer type.
+  * code:MatrixResultSignedComponents is used if and only if
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:ResultType
+    is a signed integer type.
+  * code:SaturatingAccumulationKHR is used if and only if
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:saturatingAccumulation
+    is ename:VK_TRUE.
+  * code:SaturatingAccumulationKHR is not used if and only if
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:saturatingAccumulation
+    is ename:VK_FALSE.
+  * The scope of all cooperative matrix operands matches
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:scope.
+  * If the scope is ename:VK_SCOPE_WORKGROUP_KHR, the number of invocations
+    in the local workgroup matches
+    slink:VkCooperativeMatrixFlexibleDimensionsPropertiesNV::pname:workgroupInvocations.
+endif::VK_NV_cooperative_matrix2[]
+
+endif::VK_KHR_cooperative_matrix[]
+
+
 ifdef::VK_NV_cooperative_vector[]
 == Cooperative Vectors
 
@@ -4413,7 +5009,7 @@ include::{generated}/api/structs/VkCooperativeVectorPropertiesNV.adoc[]
   * pname:resultType is the component type of code:Result code:Type, of type
     elink:VkComponentTypeKHR.
   * pname:transpose is a boolean indicating whether opaque layout matrices
-    with this combination of input and output types supports transposition.
+    with this combination of input and output types support transposition.
 
 ename:VK_COMPONENT_TYPE_SINT8_PACKED_NV and
 ename:VK_COMPONENT_TYPE_UINT8_PACKED_NV must: not be used for members other
@@ -4542,8 +5138,8 @@ include::{generated}/api/structs/VkConvertCooperativeVectorMatrixInfoNV.adoc[]
     row-major or column-major.
   * pname:dstLayout is the layout the matrix is converted to.
   * pname:dstStride is the number of bytes between a consecutive row or
-    column (depending on pname:dstLayout) of destination matrix, if it is
-    row-major or column-major.
+    column (depending on pname:dstLayout) of the destination matrix, if it
+    is row-major or column-major.
 
 When called from flink:vkCmdConvertCooperativeVectorMatrixNV, the
 pname:deviceAddress members of pname:srcData and pname:dstData are used.
@@ -4567,12 +5163,12 @@ In this case, the conversion uses round-to-nearest-even rounding.
 ****
   * [[VUID-VkConvertCooperativeVectorMatrixInfoNV-srcLayout-10077]]
     If pname:srcLayout is row-major or column-major, then pname:srcStride
-    must: be greater than the length of a row/column, and a multiple of the
-    element size
+    must: be greater than or equal to the length of a row/column, and a
+    multiple of the
   * [[VUID-VkConvertCooperativeVectorMatrixInfoNV-dstLayout-10078]]
     If pname:dstLayout is row-major or column-major, then pname:dstStride
-    must: be greater than the length of a row/column, and a multiple of the
-    element size
+    must: be greater than or equal to the length of a row/column, and a
+    multiple of the
   * [[VUID-VkConvertCooperativeVectorMatrixInfoNV-srcComponentType-10079]]
     If pname:srcComponentType is not a supported
     slink:VkCooperativeVectorPropertiesNV::pname:matrixInterpretation value
@@ -4658,23 +5254,23 @@ ename:VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV.
 .Valid Usage
 ****
   * [[VUID-vkCmdConvertCooperativeVectorMatrixNV-pInfo-10083]]
-    For each element of pname:pInfo, pname:srcData.deviceAddress must: be a
+    For each element of pname:pInfos, pname:srcData.deviceAddress must: be a
     valid basetype:VkDeviceAddress
   * [[VUID-vkCmdConvertCooperativeVectorMatrixNV-pInfo-10895]]
-    For each element of pname:pInfo, pname:dstData.deviceAddress must: be a
+    For each element of pname:pInfos, pname:dstData.deviceAddress must: be a
     valid basetype:VkDeviceAddress
   * [[VUID-vkCmdConvertCooperativeVectorMatrixNV-pInfo-10084]]
-    For each element of pname:pInfo, pname:srcData.deviceAddress must: be 64
-    byte aligned
+    For each element of pname:pInfos, pname:srcData.deviceAddress must: be
+    64 byte aligned
   * [[VUID-vkCmdConvertCooperativeVectorMatrixNV-pInfo-10085]]
-    For each element of pname:pInfo, pname:dstData.deviceAddress must: be 64
-    byte aligned
+    For each element of pname:pInfos, pname:dstData.deviceAddress must: be
+    64 byte aligned
   * [[VUID-vkCmdConvertCooperativeVectorMatrixNV-pInfo-10086]]
-    For each element of pname:pInfo, pname:srcSize must: be large enough to
+    For each element of pname:pInfos, pname:srcSize must: be large enough to
     contain the source matrix, based either on the standard matrix layout or
     based on the size filled out by flink:vkConvertCooperativeVectorMatrixNV
   * [[VUID-vkCmdConvertCooperativeVectorMatrixNV-pInfo-10087]]
-    For each element of pname:pInfo, the value pointed to by pname:pDstSize
+    For each element of pname:pInfos, the value pointed to by pname:pDstSize
     must: be large enough to contain the destination matrix, based either on
     the standard matrix layout or based on the size filled out by
     flink:vkConvertCooperativeVectorMatrixNV
@@ -5008,7 +5604,7 @@ include::{generated}/api/structs/VkCudaModuleCreateInfoNV.adoc[]
   * pname:pNext may: be `NULL` or may: be a pointer to a structure extending
     this structure.
   * pname:dataSize is the length of the pname:pData array.
-  * pname:pData is a pointer to CUDA code
+  * pname:pData is a pointer to CUDA code.
 
 .Valid Usage
 ****
@@ -5123,9 +5719,9 @@ include::{generated}/api/protos/vkGetCudaModuleCacheNV.adoc[]
   * pname:device is the logical device that destroys the Function.
   * pname:module is the CUDA module.
   * pname:pCacheSize is a pointer containing the amount of bytes to be
-    copied in pname:pCacheData
+    copied in pname:pCacheData.
   * pname:pCacheData is a pointer to a buffer in which to copy the binary
-    cache
+    cache.
 
 If pname:pCacheData is `NULL`, then the size of the binary cache, in bytes,
 is returned in pname:pCacheSize.
@@ -5165,7 +5761,7 @@ This query does not behave consistently with the behavior described in
 <<fundamentals-binaryresults, Opaque Binary Data Results>>, for historical
 reasons.
 
-If the amount of data available is larger than the passed pname:pDataSize,
+If the amount of data available is larger than the passed pname:pCacheSize,
 the query returns a ename:VK_INCOMPLETE success status instead of a
 ename:VK_ERROR_NOT_ENOUGH_SPACE_KHR error status.
 ====
@@ -5244,7 +5840,7 @@ Otherwise, pname:pDescriptionCount must: point to a variable set by the
 application to the number of elements in the pname:pDescriptions array, and
 on return the variable is overwritten with the number of structures actually
 written to pname:pDescriptions.
-If pname:pDescriptionCount is less than the number shader instrumentation
+If pname:pDescriptionCount is less than the number of shader instrumentation
 metrics available, at most pname:pDescriptionCount structures will be
 written, and ename:VK_INCOMPLETE will be returned instead of
 ename:VK_SUCCESS, to indicate that not all the available shader
@@ -5451,7 +6047,7 @@ include::{generated}/api/protos/vkGetShaderInstrumentationValuesARM.adoc[]
   * pname:device is the logical device that was used to capture shader
     instrumentation data.
   * pname:instrumentation is the shader instrumentation object to retrieve
-    values from
+    values from.
   * pname:pMetricBlockCount is a pointer to an integer related to the number
     of metric blocks available or queried.
   * pname:pMetricValues is either `NULL` or a pointer to an

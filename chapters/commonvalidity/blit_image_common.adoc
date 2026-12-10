@@ -83,11 +83,18 @@ endif::VK_KHR_shared_presentable_image[]
     signed integer elink:VkFormat
   * [[VUID-{refpage}-srcImage-00230]]
     If either of pname:srcImage or pname:dstImage was created with an
-    unsigned integer elink:VkFormat, the other must: also have been created
-    with an unsigned integer elink:VkFormat
+    unsigned integer color elink:VkFormat, the other must: also have been
+    created with an unsigned integer color elink:VkFormat
   * [[VUID-{refpage}-srcImage-00231]]
     If either of pname:srcImage or pname:dstImage was created with a
-    depth/stencil format, the other must: have exactly the same format
+    depth/stencil format
+ifdef::VK_KHR_maintenance12[and the <<features-maintenance12,pname:maintenance12>> feature is not enabled]
+    the other must: have exactly the same format
+  * [[VUID-{refpage}-srcImage-12544]]
+    If both pname:srcImage and pname:dstImage were created with a format
+    containing ename:VK_IMAGE_ASPECT_DEPTH_BIT, then the depth component
+    format must: match exactly according to <<formats-identification,the
+    format identification convention>>
   * [[VUID-{refpage}-srcImage-00232]]
     If pname:srcImage was created with a depth/stencil format, pname:filter
     must: be ename:VK_FILTER_NEAREST
@@ -230,4 +237,10 @@ ifdef::VK_KHR_maintenance8[the <<features-maintenance8,pname:maintenance8>> feat
     ename:VK_IMAGE_TYPE_2D, then for each element of pname:pRegions,
     pname:dstOffsets[0].z must: be `0` and pname:dstOffsets[1].z must: be
     `1`
+  * [[VUID-{refpage}-dstOffsets-12518]]
+    pname:dstOffsets[0].x must: not be equal to pname:dstOffsets[1].x
+  * [[VUID-{refpage}-dstOffsets-12519]]
+    pname:dstOffsets[0].y must: not be equal to pname:dstOffsets[1].y
+  * [[VUID-{refpage}-dstOffsets-12520]]
+    pname:dstOffsets[0].z must: not be equal to pname:dstOffsets[1].z
 // Common Valid Usage

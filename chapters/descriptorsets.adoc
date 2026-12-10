@@ -65,7 +65,7 @@ ifdef::VK_COMPUTE_VERSION_1_1,VK_KHR_maintenance3[]
     If the descriptor layout exceeds the limits reported through the
     <<limits,physical device limits>>, then
     flink:vkGetDescriptorSetLayoutSupport must: have returned
-    slink:VkDescriptorSetLayoutSupport with pname:support equal to
+    slink:VkDescriptorSetLayoutSupport with pname:supported equal to
     ename:VK_TRUE for pname:pCreateInfo
 
 endif::VK_COMPUTE_VERSION_1_1,VK_KHR_maintenance3[]
@@ -77,6 +77,15 @@ ifdef::VKSC_VERSION_1_0[]
     The pname:binding member of each element of pname:pCreateInfo->pBindings
     must: be less than the value of
     slink:VkDeviceObjectReservationCreateInfo::pname:descriptorSetLayoutBindingLimit
+    provided when pname:device was created
+  * [[VUID-vkCreateDescriptorSetLayout-pCreateInfo-05071]]
+    The sum of pname:descriptorCount over all bindings in
+    pname:pCreateInfo->pBindings that have pname:descriptorType of
+    ename:VK_DESCRIPTOR_TYPE_SAMPLER or
+    ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER and
+    pname:pImmutableSamplers not equal to `NULL` must: be less than or equal
+    to
+    slink:VkDeviceObjectReservationCreateInfo::pname:maxImmutableSamplersPerDescriptorSetLayout
     provided when pname:device was created
 include::{chapters}/commonvalidity/memory_reservation_request_count_common.adoc[]
 
@@ -192,7 +201,7 @@ ifdef::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
     pname:mutableDescriptorTypeListCount must: be greater than i
   * [[VUID-VkDescriptorSetLayoutCreateInfo-descriptorType-04594]]
     If a binding has a pname:descriptorType value of
-    ename:VK_DESCRIPTOR_TYPE_MUTABLE_EXT, then sname:pImmutableSamplers
+    ename:VK_DESCRIPTOR_TYPE_MUTABLE_EXT, then pname:pImmutableSamplers
     must: be `NULL`
   * [[VUID-VkDescriptorSetLayoutCreateInfo-mutableDescriptorType-04595]]
     If
@@ -205,15 +214,6 @@ ifdef::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
     slink:VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT::pname:mutableDescriptorType
     must: be enabled
 endif::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
-ifdef::VKSC_VERSION_1_0[]
-  * [[VUID-VkDescriptorSetLayoutCreateInfo-descriptorCount-05071]]
-    The sum of pname:descriptorCount over all bindings in pname:pBindings
-    that have pname:descriptorType of ename:VK_DESCRIPTOR_TYPE_SAMPLER or
-    ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER and
-    sname:pImmutableSamplers not equal to `NULL` must: be less than or equal
-    to
-    slink:VkDeviceObjectReservationCreateInfo::pname:maxImmutableSamplersPerDescriptorSetLayout
-endif::VKSC_VERSION_1_0[]
 ifdef::VK_EXT_descriptor_buffer[]
   * [[VUID-VkDescriptorSetLayoutCreateInfo-flags-08000]]
     If pname:flags contains
@@ -266,7 +266,7 @@ ifdef::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
 If the pname:pNext chain of a slink:VkDescriptorSetLayoutCreateInfo or
 slink:VkDescriptorPoolCreateInfo structure includes a
 slink:VkMutableDescriptorTypeCreateInfoEXT structure, then that structure
-specifies Information about the possible descriptor types for mutable
+specifies information about the possible descriptor types for mutable
 descriptor types.
 
 The sname:VkMutableDescriptorTypeCreateInfoEXT structure is defined as:
@@ -481,7 +481,7 @@ and the compute stage.
     not be changed; updating a ename:VK_DESCRIPTOR_TYPE_SAMPLER descriptor
     with immutable samplers is not allowed and updates to a
     ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER descriptor with
-    immutable samplers does not modify the samplers (the image views are
+    immutable samplers do not modify the samplers (the image views are
     updated, but the sampler updates are ignored).
     If pname:pImmutableSamplers is not `NULL`, then it is a pointer to an
     array of sampler handles that will be copied into the set layout and
@@ -585,14 +585,14 @@ endif::VK_EXT_custom_border_color[]
 ifdef::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
   * [[VUID-VkDescriptorSetLayoutBinding-descriptorType-04605]]
     If pname:descriptorType is ename:VK_DESCRIPTOR_TYPE_MUTABLE_EXT, then
-    sname:pImmutableSamplers must: be `NULL`
+    pname:pImmutableSamplers must: be `NULL`
 endif::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
 ifdef::VK_NV_per_stage_descriptor_set[]
   * [[VUID-VkDescriptorSetLayoutBinding-flags-09466]]
     If slink:VkDescriptorSetLayoutCreateInfo::pname:flags contains
     ename:VK_DESCRIPTOR_SET_LAYOUT_CREATE_PER_STAGE_BIT_NV, and
-    pname:descriptorCount is not `0`, then pname:stageFlags must: be a valid
-    combination of ename:VK_SHADER_STAGE_VERTEX_BIT,
+    pname:descriptorCount is not `0`, then pname:stageFlags must: be 0 or a
+    valid combination of ename:VK_SHADER_STAGE_VERTEX_BIT,
     ename:VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT,
     ename:VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT,
     ename:VK_SHADER_STAGE_GEOMETRY_BIT, ename:VK_SHADER_STAGE_FRAGMENT_BIT
@@ -915,6 +915,7 @@ slink:VkDeviceObjectReservationCreateInfo when pname:device was created.
 In particular, pname:supported is independent of:
 
   * slink:VkDeviceObjectReservationCreateInfo::pname:descriptorSetLayoutBindingLimit;
+  * slink:VkDeviceObjectReservationCreateInfo::pname:maxImmutableSamplersPerDescriptorSetLayout;
   * the
     slink:VkDeviceObjectReservationCreateInfo::pname:descriptorSetLayoutRequestCount
     and
@@ -1095,7 +1096,7 @@ const VkDescriptorSetLayoutBinding myDescriptorSetLayoutBinding[] =
 {
     // binding to a single image descriptor
     {
-        .binding = 0,
+        .dstBinding = 0,
         .descriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
         .descriptorCount = 1,
         .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
@@ -1104,7 +1105,7 @@ const VkDescriptorSetLayoutBinding myDescriptorSetLayoutBinding[] =
 
     // binding to an array of image descriptors
     {
-        .binding = 1,
+        .dstBinding = 1,
         .descriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
         .descriptorCount = 12,
         .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
@@ -1113,7 +1114,7 @@ const VkDescriptorSetLayoutBinding myDescriptorSetLayoutBinding[] =
 
     // binding to a single uniform buffer descriptor
     {
-        .binding = 0,
+        .dstBinding = 0,
         .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
         .descriptorCount = 1,
         .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
@@ -1369,75 +1370,75 @@ ifdef::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
 endif::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
     with a pname:descriptorType of
     ename:VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK accessible to any given
-    shader stage across all elements of pname:pSetLayouts, must: be less
-    than or equal to
+    shader stage across all elements of pname:pSetLayouts must: be less than
+    or equal to
     sname:VkPhysicalDeviceInlineUniformBlockProperties::pname:maxPerStageDescriptorInlineUniformBlocks
 endif::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
 ifdef::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03022]]
-    If the
-    <<features-descriptorBindingSampledImageUpdateAfterBind,pname:descriptorBindingSampledImageUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors with
-    a pname:descriptorType of ename:VK_DESCRIPTOR_TYPE_SAMPLER and
+    The total number of descriptors with a pname:descriptorType of
+    ename:VK_DESCRIPTOR_TYPE_SAMPLER and
     ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER accessible to any given
     shader stage across all elements of pname:pSetLayouts must: be less than
-    or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindSamplers
+    or equal to the maximum of <<limits-maxPerStageDescriptorSamplers,
+    sname:VkPhysicalDeviceLimits::pname:maxPerStageDescriptorSamplers>> and
+    <<limits-maxPerStageDescriptorUpdateAfterBindSamplers,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindSamplers>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03023]]
-    If the
-    <<features-descriptorBindingUniformBufferUpdateAfterBind,pname:descriptorBindingUniformBufferUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors with
-    a pname:descriptorType of ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER and
+    The total number of descriptors with a pname:descriptorType of
+    ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER and
     ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC accessible to any given
     shader stage across all elements of pname:pSetLayouts must: be less than
-    or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindUniformBuffers
+    or equal to the maximum of <<limits-maxPerStageDescriptorUniformBuffers,
+    sname:VkPhysicalDeviceLimits::pname:maxPerStageDescriptorUniformBuffers>>
+    and <<limits-maxPerStageDescriptorUpdateAfterBindUniformBuffers,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindUniformBuffers>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03024]]
-    If the
-    <<features-descriptorBindingStorageBufferUpdateAfterBind,pname:descriptorBindingStorageBufferUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors with
-    a pname:descriptorType of ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER and
+    The total number of descriptors with a pname:descriptorType of
+    ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER and
     ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC accessible to any given
     shader stage across all elements of pname:pSetLayouts must: be less than
-    or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindStorageBuffers
+    or equal to the maximum of <<limits-maxPerStageDescriptorStorageBuffers,
+    sname:VkPhysicalDeviceLimits::pname:maxPerStageDescriptorStorageBuffers>>
+    and <<limits-maxPerStageDescriptorUpdateAfterBindStorageBuffers,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindStorageBuffers>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03025]]
-    If the
-    <<features-descriptorBindingSampledImageUpdateAfterBind,pname:descriptorBindingSampledImageUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors with
-    a pname:descriptorType of
+    The total number of descriptors with a pname:descriptorType of
     ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
     ename:VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, and
     ename:VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER accessible to any given
     shader stage across all elements of pname:pSetLayouts must: be less than
-    or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindSampledImages
+    or equal to the maximum of <<limits-maxPerStageDescriptorSampledImages,
+    sname:VkPhysicalDeviceLimits::pname:maxPerStageDescriptorSampledImages>>
+    and <<limits-maxPerStageDescriptorUpdateAfterBindSampledImages,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindSampledImages>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03026]]
-    If the
-    <<features-descriptorBindingStorageImageUpdateAfterBind,pname:descriptorBindingStorageImageUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors with
-    a pname:descriptorType of ename:VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, and
+    The total number of descriptors with a pname:descriptorType of
+    ename:VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, and
     ename:VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER accessible to any given
     shader stage across all elements of pname:pSetLayouts must: be less than
-    or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindStorageImages
+    or equal to the maximum of <<limits-maxPerStageDescriptorStorageImages,
+    sname:VkPhysicalDeviceLimits::pname:maxPerStageDescriptorStorageImages>>
+    and <<limits-maxPerStageDescriptorUpdateAfterBindStorageImages,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindStorageImages>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03027]]
-    If any element of pname:pSetLayouts is created with the
-    ename:VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT bit
-    set, the total number of descriptors with a pname:descriptorType of
+    The total number of descriptors with a pname:descriptorType of
     ename:VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT accessible to any given shader
     stage across all elements of pname:pSetLayouts must: be less than or
-    equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindInputAttachments
+    equal to the maximum of <<limits-maxPerStageDescriptorInputAttachments,
+    sname:VkPhysicalDeviceLimits::pname:maxPerStageDescriptorInputAttachments>>
+    and <<limits-maxPerStageDescriptorUpdateAfterBindInputAttachments,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxPerStageDescriptorUpdateAfterBindInputAttachments>>
 ifdef::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-02215]]
-    If the
-    <<features-descriptorBindingInlineUniformBlockUpdateAfterBind,pname:descriptorBindingInlineUniformBlockUpdateAfterBind>>
-    feature is supported on the device, the total number of bindings with a
-    pname:descriptorType of ename:VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK
-    accessible to any given shader stage across all elements of
-    pname:pSetLayouts must: be less than or equal to
-    sname:VkPhysicalDeviceInlineUniformBlockProperties::pname:maxPerStageDescriptorUpdateAfterBindInlineUniformBlocks
+    The total number of bindings with a pname:descriptorType of
+    ename:VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK accessible to any given
+    shader stage across all elements of pname:pSetLayouts must: be less than
+    or equal to the maximum of
+    <<limits-maxPerStageDescriptorInlineUniformBlocks,
+    sname:VkPhysicalDeviceInlineUniformBlockProperties::pname:maxPerStageDescriptorInlineUniformBlocks>>
+    and <<limits-maxPerStageDescriptorUpdateAfterBindInlineUniformBlocks,
+    sname:VkPhysicalDeviceInlineUniformBlockProperties::pname:maxPerStageDescriptorUpdateAfterBindInlineUniformBlocks>>
 endif::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
 endif::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03028]]
@@ -1544,16 +1545,14 @@ endif::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
     sname:VkPhysicalDeviceMaintenance7PropertiesKHR::pname:maxDescriptorSetTotalBuffersDynamic>>
 ifdef::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-10006]]
-    If either the
-    <<features-descriptorBindingStorageBufferUpdateAfterBind,pname:descriptorBindingStorageBufferUpdateAfterBind>>
-    or
-    <<features-descriptorBindingUniformBufferUpdateAfterBind,pname:descriptorBindingUniformBufferUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors of
-    the type ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC or
+    The total number of descriptors of the type
+    ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC or
     ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC accessible across all
     shader stages and across all elements of pname:pSetLayouts must: be less
-    than or equal to
-    <<limits-maxDescriptorSetUpdateAfterBindTotalBuffersDynamic,
+    than or equal to the maximum of
+    <<limits-maxDescriptorSetTotalBuffersDynamic,
+    sname:VkPhysicalDeviceMaintenance7PropertiesKHR::pname:maxDescriptorSetTotalBuffersDynamic>>
+    and <<limits-maxDescriptorSetUpdateAfterBindTotalBuffersDynamic,
     sname:VkPhysicalDeviceMaintenance7PropertiesKHR::pname:maxDescriptorSetUpdateAfterBindTotalBuffersDynamic>>
 endif::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
 endif::VK_KHR_maintenance7[]
@@ -1606,116 +1605,119 @@ endif::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
 endif::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
 ifdef::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-03036]]
-    If the
-    <<features-descriptorBindingSampledImageUpdateAfterBind,pname:descriptorBindingSampledImageUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors of
-    the type ename:VK_DESCRIPTOR_TYPE_SAMPLER and
+    The total number of descriptors of the type
+    ename:VK_DESCRIPTOR_TYPE_SAMPLER and
     ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER accessible across all
     shader stages and across all elements of pname:pSetLayouts must: be less
-    than or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindSamplers
+    than or equal to the maximum of <<limits-maxDescriptorSetSamplers,
+    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetSamplers>> and
+    <<limits-maxDescriptorSetUpdateAfterBindSamplers,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindSamplers>>
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-03037]]
-    If the
-    <<features-descriptorBindingUniformBufferUpdateAfterBind,pname:descriptorBindingUniformBufferUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors of
-    the type ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER accessible across all
-    shader stages and across all elements of pname:pSetLayouts must: be less
-    than or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindUniformBuffers
+    The total number of descriptors of the type
+    ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER accessible across all shader
+    stages and across all elements of pname:pSetLayouts must: be less than
+    or equal to the maximum of <<limits-maxDescriptorSetUniformBuffers,
+    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetUniformBuffers>> and
+    <<limits-maxDescriptorSetUpdateAfterBindUniformBuffers,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindUniformBuffers>>
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-03038]]
-    If the
-    <<features-descriptorBindingUniformBufferUpdateAfterBind,pname:descriptorBindingUniformBufferUpdateAfterBind>>
-    feature is supported on the device,
 ifdef::VK_KHR_maintenance7[]
-    and if the <<features-maintenance7, pname:maintenance7>> feature is not
-    enabled,
+    If the <<features-maintenance7, pname:maintenance7>> feature is not
+    enabled, the
 endif::VK_KHR_maintenance7[]
+ifndef::VK_KHR_maintenance7[The]
+    total number of descriptors of the type
+    ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC accessible across all
+    shader stages and across all elements of pname:pSetLayouts must: be less
+    than or equal to the maximum of
+    <<limits-maxDescriptorSetUniformBuffersDynamic,
+    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetUniformBuffersDynamic>>
+    and <<limits-maxDescriptorSetUpdateAfterBindUniformBuffersDynamic,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindUniformBuffersDynamic>>
+ifdef::VK_KHR_maintenance7[]
+  * [[VUID-VkPipelineLayoutCreateInfo-maintenance7-10007]]
+    If the <<features-maintenance7,pname:maintenance7>> feature is enabled,
     the total number of descriptors of the type
     ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC accessible across all
     shader stages and across all elements of pname:pSetLayouts must: be less
-    than or equal to
-    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetUpdateAfterBindUniformBuffersDynamic
-ifdef::VK_KHR_maintenance7[]
-  * [[VUID-VkPipelineLayoutCreateInfo-maintenance7-10007]]
-    If the
-    <<features-descriptorBindingUniformBufferUpdateAfterBind,pname:descriptorBindingUniformBufferUpdateAfterBind>>
-    feature is supported on the device, and the <<features-maintenance7,
-    pname:maintenance7>> feature is enabled, the total number of descriptors
-    of the type ename:VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC accessible
-    across all shader stages and across all elements of pname:pSetLayouts
-    must: be less than or equal to
-    <<limits-maxDescriptorSetUpdateAfterBindTotalUniformBuffersDynamic,
+    than or equal to the maximum of
+    <<limits-maxDescriptorSetTotalUniformBuffersDynamic,
+    sname:VkPhysicalDeviceMaintenance7PropertiesKHR::pname:maxDescriptorSetTotalUniformBuffersDynamic>>
+    and <<limits-maxDescriptorSetUpdateAfterBindTotalUniformBuffersDynamic,
     sname:VkPhysicalDeviceMaintenance7PropertiesKHR::pname:maxDescriptorSetUpdateAfterBindTotalUniformBuffersDynamic>>
 endif::VK_KHR_maintenance7[]
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-03039]]
-    If the
-    <<features-descriptorBindingStorageBufferUpdateAfterBind,pname:descriptorBindingStorageBufferUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors of
-    the type ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER accessible across all
-    shader stages and across all elements of pname:pSetLayouts must: be less
-    than or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindStorageBuffers
+    The total number of descriptors of the type
+    ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER accessible across all shader
+    stages and across all elements of pname:pSetLayouts must: be less than
+    or equal to the maximum of <<limits-maxDescriptorSetStorageBuffers,
+    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetStorageBuffers>> and
+    <<limits-maxDescriptorSetUpdateAfterBindStorageBuffers,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindStorageBuffers>>
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-03040]]
-    If the
-    <<features-descriptorBindingStorageBufferUpdateAfterBind,pname:descriptorBindingStorageBufferUpdateAfterBind>>
-    feature is supported on the device,
 ifdef::VK_KHR_maintenance7[]
-    and if the <<features-maintenance7, pname:maintenance7>> feature is not
-    enabled,
+    If the <<features-maintenance7, pname:maintenance7>> feature is not
+    enabled, the
 endif::VK_KHR_maintenance7[]
+ifndef::VK_KHR_maintenance7[The]
+    total number of descriptors of the type
+    ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC accessible across all
+    shader stages and across all elements of pname:pSetLayouts must: be less
+    than or equal to the maximum of
+    <<limits-maxDescriptorSetStorageBuffersDynamic,
+    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetStorageBuffersDynamic>>
+    and <<limits-maxDescriptorSetUpdateAfterBindStorageBuffersDynamic,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindStorageBuffersDynamic>>
+ifdef::VK_KHR_maintenance7[]
+  * [[VUID-VkPipelineLayoutCreateInfo-maintenance7-10008]]
+    If the <<features-maintenance7,pname:maintenance7>> feature is enabled,
     the total number of descriptors of the type
     ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC accessible across all
     shader stages and across all elements of pname:pSetLayouts must: be less
-    than or equal to
-    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetUpdateAfterBindStorageBuffersDynamic
-ifdef::VK_KHR_maintenance7[]
-  * [[VUID-VkPipelineLayoutCreateInfo-maintenance7-10008]]
-    If the
-    <<features-descriptorBindingStorageBufferUpdateAfterBind,pname:descriptorBindingStorageBufferUpdateAfterBind>>
-    feature is supported on the device, and if the <<features-maintenance7,
-    pname:maintenance7>> feature is enabled, the total number of descriptors
-    of the type ename:VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC accessible
-    across all shader stages and across all elements of pname:pSetLayouts
-    must: be less than or equal to
-    <<limits-maxDescriptorSetUpdateAfterBindTotalStorageBuffersDynamic,
+    than or equal to the maximum of
+    <<limits-maxDescriptorSetTotalStorageBuffersDynamic,
+    sname:VkPhysicalDeviceMaintenance7PropertiesKHR::pname:maxDescriptorSetTotalStorageBuffersDynamic>>
+    and <<limits-maxDescriptorSetUpdateAfterBindTotalStorageBuffersDynamic,
     sname:VkPhysicalDeviceMaintenance7PropertiesKHR::pname:maxDescriptorSetUpdateAfterBindTotalStorageBuffersDynamic>>
 endif::VK_KHR_maintenance7[]
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-03041]]
-    If the
-    <<features-descriptorBindingSampledImageUpdateAfterBind,pname:descriptorBindingSampledImageUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors of
-    the type ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+    The total number of descriptors of the type
+    ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
     ename:VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, and
     ename:VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER accessible across all
     shader stages and across all elements of pname:pSetLayouts must: be less
-    than or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindSampledImages
+    than or equal to the maximum of <<limits-maxDescriptorSetSampledImages,
+    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetSampledImages>> and
+    <<limits-maxDescriptorSetUpdateAfterBindSampledImages,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindSampledImages>>
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-03042]]
-    If the
-    <<features-descriptorBindingStorageImageUpdateAfterBind,pname:descriptorBindingStorageImageUpdateAfterBind>>
-    feature is supported on the device, the total number of descriptors of
-    the type ename:VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, and
+    The total number of descriptors of the type
+    ename:VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, and
     ename:VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER accessible across all
     shader stages and across all elements of pname:pSetLayouts must: be less
-    than or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindStorageImages
+    than or equal to the maximum of <<limits-maxDescriptorSetStorageImages,
+    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetStorageImages>> and
+    <<limits-maxDescriptorSetUpdateAfterBindStorageImages,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindStorageImages>>
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-03043]]
-    If any element of pname:pSetLayouts is created with the
-    ename:VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT bit
-    set, the total number of descriptors of the type
+    The total number of descriptors of the type
     ename:VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT accessible across all shader
     stages and across all elements of pname:pSetLayouts must: be less than
-    or equal to
-    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindInputAttachments
+    or equal to the maximum of <<limits-maxDescriptorSetInputAttachments,
+    sname:VkPhysicalDeviceLimits::pname:maxDescriptorSetInputAttachments>>
+    and <<limits-maxDescriptorSetUpdateAfterBindInputAttachments,
+    sname:VkPhysicalDeviceDescriptorIndexingProperties::pname:maxDescriptorSetUpdateAfterBindInputAttachments>>
 ifdef::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-02217]]
-    If the
-    <<features-descriptorBindingInlineUniformBlockUpdateAfterBind,pname:descriptorBindingInlineUniformBlockUpdateAfterBind>>
-    feature is supported on the device, the total number of bindings with a
-    pname:descriptorType of ename:VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK
-    accessible across all shader stages and across all elements of
-    pname:pSetLayouts must: be less than or equal to
-    sname:VkPhysicalDeviceInlineUniformBlockProperties::pname:maxDescriptorSetUpdateAfterBindInlineUniformBlocks
+    The total number of bindings with a pname:descriptorType of
+    ename:VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK accessible across all
+    shader stages and across all elements of pname:pSetLayouts must: be less
+    than or equal to the maximum of
+    <<limits-maxDescriptorSetInlineUniformBlocks,
+    sname:VkPhysicalDeviceInlineUniformBlockProperties::pname:maxDescriptorSetInlineUniformBlocks>>
+    and <<limits-maxDescriptorSetUpdateAfterBindInlineUniformBlocks,
+    sname:VkPhysicalDeviceInlineUniformBlockProperties::pname:maxDescriptorSetUpdateAfterBindInlineUniformBlocks>>
 endif::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
 endif::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
 ifdef::VK_COMPUTE_VERSION_1_3[]
@@ -1743,27 +1745,34 @@ ifdef::VK_KHR_acceleration_structure[]
     ename:VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR accessible to any
     given shader stage across all elements of pname:pSetLayouts must: be
     less than or equal to
-    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxPerStageDescriptorAccelerationStructures
+    <<limits-maxPerStageDescriptorAccelerationStructures,
+    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxPerStageDescriptorAccelerationStructures>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03572]]
     The total number of bindings with a pname:descriptorType of
     ename:VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR accessible to any
     given shader stage across all elements of pname:pSetLayouts must: be
-    less than or equal to
-    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxPerStageDescriptorUpdateAfterBindAccelerationStructures
+    less than or equal to the maximum of
+    <<limits-maxPerStageDescriptorAccelerationStructures,
+    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxPerStageDescriptorAccelerationStructures>>
+    and <<limits-maxPerStageDescriptorUpdateAfterBindAccelerationStructures,
+    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxPerStageDescriptorUpdateAfterBindAccelerationStructures>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03573]]
     The total number of bindings in descriptor set layouts created without
     the ename:VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT bit
     set with a pname:descriptorType of
     ename:VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR accessible across
     all shader stages and across all elements of pname:pSetLayouts must: be
-    less than or equal to
-    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxDescriptorSetAccelerationStructures
+    less than or equal to <<limits-maxDescriptorSetAccelerationStructures,
+    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxDescriptorSetAccelerationStructures>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-03574]]
     The total number of bindings with a pname:descriptorType of
     ename:VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR accessible across
     all shader stages and across all elements of pname:pSetLayouts must: be
-    less than or equal to
-    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxDescriptorSetUpdateAfterBindAccelerationStructures
+    less than or equal to the maximum of
+    <<limits-maxDescriptorSetAccelerationStructures,
+    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxDescriptorSetAccelerationStructures>>
+    and <<limits-maxDescriptorSetUpdateAfterBindAccelerationStructures,
+    slink:VkPhysicalDeviceAccelerationStructurePropertiesKHR::pname:maxDescriptorSetUpdateAfterBindAccelerationStructures>>
 endif::VK_KHR_acceleration_structure[]
 ifdef::VK_NV_ray_tracing[]
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-02381]]
@@ -1821,18 +1830,24 @@ endif::VK_COMPUTE_VERSION_1_2,VK_EXT_descriptor_indexing[]
     with a pname:descriptorType of ename:VK_DESCRIPTOR_TYPE_TENSOR_ARM
     accessible across all shader stages and across all elements of
     pname:pSetLayouts must: be less than or equal to
-    slink:VkPhysicalDeviceTensorPropertiesARM::pname:maxDescriptorSetStorageTensors
+    <<limits-maxDescriptorSetStorageTensors,
+    slink:VkPhysicalDeviceTensorPropertiesARM::pname:maxDescriptorSetStorageTensors>>
   * [[VUID-VkPipelineLayoutCreateInfo-pSetLayouts-09878]]
     The total number of descriptors of the type
     ename:VK_DESCRIPTOR_TYPE_TENSOR_ARM accessible across all shader stages
     and across all elements of pname:pSetLayouts must: be less than or equal
-    to
-    slink:VkPhysicalDeviceTensorPropertiesARM::pname:maxDescriptorSetUpdateAfterBindStorageTensors
+    to the maximum of <<limits-maxDescriptorSetStorageTensors,
+    slink:VkPhysicalDeviceTensorPropertiesARM::pname:maxDescriptorSetStorageTensors>>
+    and <<limits-maxDescriptorSetUpdateAfterBindStorageTensors,
+    slink:VkPhysicalDeviceTensorPropertiesARM::pname:maxDescriptorSetUpdateAfterBindStorageTensors>>
   * [[VUID-VkPipelineLayoutCreateInfo-descriptorType-09879]]
     The total number of descriptors with a pname:descriptorType of
     ename:VK_DESCRIPTOR_TYPE_TENSOR_ARM accessible to any given shader stage
     across all elements of pname:pSetLayouts must: be less than or equal to
-    sname:VkPhysicalDeviceTensorPropertiesARM::pname:maxPerStageDescriptorUpdateAfterBindStorageTensors
+    the maximum of <<limits-maxPerStageDescriptorSetStorageTensors,
+    sname:VkPhysicalDeviceTensorPropertiesARM::pname:maxPerStageDescriptorSetStorageTensors>>
+    and <<limits-maxPerStageDescriptorUpdateAfterBindStorageTensors,
+    sname:VkPhysicalDeviceTensorPropertiesARM::pname:maxPerStageDescriptorUpdateAfterBindStorageTensors>>
 endif::VK_ARM_tensors[]
 ifdef::VK_EXT_graphics_pipeline_library+VK_KHR_maintenance11[]
   * [[VUID-VkPipelineLayoutCreateInfo-flags-13352]]
@@ -1858,7 +1873,7 @@ ifdef::VK_EXT_graphics_pipeline_library[]
     implementations must: ensure that the properties and/or absence of a
     particular descriptor set do not influence any other properties of the
     pipeline layout.
-    This allows pipelines libraries linked without
+    This allows pipeline libraries linked without
     ename:VK_PIPELINE_CREATE_LINK_TIME_OPTIMIZATION_BIT_EXT to be created
     with a subset of the total descriptor sets.
 ifdef::VK_KHR_maintenance11[]
@@ -2085,7 +2100,7 @@ using a pipeline layout not compatible for set N, then all bindings in sets
 numbered greater than N are disturbed.
 
 When binding a pipeline, the pipeline can: correctly access any previously
-bound descriptor set N if it was bound with compatible pipeline layout for
+bound descriptor set N if it was bound with a compatible pipeline layout for
 set N, and it was not disturbed.
 
 Layout compatibility means that descriptor sets can: be bound to a command
@@ -2454,7 +2469,7 @@ ifdef::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
     descriptor pool and the descriptor sets allocated from it reside
     entirely in host memory and cannot be bound.
     Similar to descriptor sets allocated without this flag, applications
-    can: copy-from and copy-to descriptors sets allocated from this
+    can: copy-from and copy-to descriptor sets allocated from this
     descriptor pool.
     Descriptor sets allocated from this pool are partially exempt from the
     external synchronization requirement in
@@ -2516,17 +2531,24 @@ ifdef::VK_COMPUTE_VERSION_1_1,VK_KHR_sampler_ycbcr_conversion[]
 [NOTE]
 ====
 When creating a descriptor pool that will contain descriptors for combined
-image samplers of <<formats-multiplanar, multi-planar formats>>, an
+image samplers with <<samplers-YCbCr-conversion,{YCbCr} conversion>>, an
 application needs to account for non-trivial descriptor consumption when
 choosing the pname:descriptorCount value, as indicated by
 slink:VkSamplerYcbcrConversionImageFormatProperties::pname:combinedImageSamplerDescriptorCount.
 
 ifdef::VK_COMPUTE_VERSION_1_4,VK_KHR_maintenance6[]
-For simplicity the application can: use the
+For simplicity, the application can: use the
 slink:VkPhysicalDeviceMaintenance6Properties::pname:maxCombinedImageSamplerDescriptorCount
-property, which is sized to accommodate any and all
-<<formats-requiring-sampler-ycbcr-conversion, formats that require a sampler
-{YCbCr} conversion>> supported by the implementation.
+property to conservatively size the pname:descriptorCount value instead of
+querying pname:combinedImageSamplerDescriptorCount for each format.
+
+ifdef::VK_ANDROID_external_memory_android_hardware_buffer[]
+Applications must: use pname:maxCombinedImageSamplerDescriptorCount to size
+the pname:descriptorCount value for image samplers with an
+<<memory-external-android-hardware-buffer-external-formats,Android external
+format>> as it is not possible to query
+pname:combinedImageSamplerDescriptorCount for those formats.
+endif::VK_ANDROID_external_memory_android_hardware_buffer[]
 endif::VK_COMPUTE_VERSION_1_4,VK_KHR_maintenance6[]
 ====
 endif::VK_COMPUTE_VERSION_1_1,VK_KHR_sampler_ycbcr_conversion[]
@@ -3027,8 +3049,8 @@ ifdef::VK_QCOM_image_processing[]
     ename:VK_DESCRIPTOR_TYPE_BLOCK_MATCH_IMAGE_QCOM,
 endif::VK_QCOM_image_processing[]
     or ename:VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER the pname:imageView
-    member of any element of pname:pDescriptorWrites[i] must: have been
-    created on pname:device
+    member of any element of the pname:pImageInfo member of
+    pname:pDescriptorWrites[i] must: have been created on pname:device
 ifdef::VK_KHR_acceleration_structure[]
   * [[VUID-vkUpdateDescriptorSets-pDescriptorWrites-06240]]
     For each element [eq]#i# where
@@ -3616,7 +3638,7 @@ pname:range is the static size used for all dynamic offsets.
 
 [[buffer-info-effective-range]]
 When pname:range is ename:VK_WHOLE_SIZE the effective range is calculated at
-flink:vkUpdateDescriptorSets is by taking the size of pname:buffer minus the
+flink:vkUpdateDescriptorSets by taking the size of pname:buffer minus the
 pname:offset.
 
 .Valid Usage
@@ -3976,8 +3998,8 @@ The active descriptor type can: be different for each source descriptor.
 
 [NOTE]
 ====
-The intention is that copies to and from mutable descriptors is a simple
-memcpy.
+The intention is that copies to and from mutable descriptors are simple
+memcpy operations.
 Copies between non-mutable and mutable descriptors are expected to require
 one memcpy per descriptor to handle the difference in size, but this use
 case with more than one pname:descriptorCount is considered rare.
@@ -3988,6 +4010,9 @@ endif::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
 ****
   * [[VUID-VkCopyDescriptorSet-srcBinding-00345]]
     pname:srcBinding must: be a valid binding within pname:srcSet
+  * [[VUID-VkCopyDescriptorSet-srcBinding-12533]]
+    pname:srcBinding must: be a binding with a non-zero
+    slink:VkDescriptorSetLayoutBinding::pname:descriptorCount
   * [[VUID-VkCopyDescriptorSet-srcArrayElement-00346]]
     The sum of pname:srcArrayElement and pname:descriptorCount must: be less
     than or equal to the number of array elements in the descriptor set
@@ -3995,6 +4020,9 @@ endif::VK_EXT_mutable_descriptor_type,VK_VALVE_mutable_descriptor_type[]
     <<descriptors-sets-updates-consecutive, consecutive bindings>>
   * [[VUID-VkCopyDescriptorSet-dstBinding-00347]]
     pname:dstBinding must: be a valid binding within pname:dstSet
+  * [[VUID-VkCopyDescriptorSet-dstBinding-12534]]
+    pname:dstBinding must: be a binding with a non-zero
+    slink:VkDescriptorSetLayoutBinding::pname:descriptorCount
   * [[VUID-VkCopyDescriptorSet-dstArrayElement-00348]]
     The sum of pname:dstArrayElement and pname:descriptorCount must: be less
     than or equal to the number of array elements in the descriptor set
@@ -4213,7 +4241,7 @@ endif::VK_KHR_descriptor_update_template[]
   * pname:pDescriptorUpdateEntries is a pointer to an array of
     slink:VkDescriptorUpdateTemplateEntry structures describing the
     descriptors to be updated by the descriptor update template.
-  * pname:templateType Specifies the type of the descriptor update template.
+  * pname:templateType specifies the type of the descriptor update template.
     If set to ename:VK_DESCRIPTOR_UPDATE_TEMPLATE_TYPE_DESCRIPTOR_SET it
     can: only be used to update descriptor sets with a fixed
     pname:descriptorSetLayout.
@@ -4395,11 +4423,11 @@ endif::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
     consecutive bindings>>
 ifdef::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
   * [[VUID-VkDescriptorUpdateTemplateEntry-descriptor-02226]]
-    If pname:descriptor type is
+    If pname:descriptorType is
     ename:VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK, pname:dstArrayElement
     must: be an integer multiple of `4`
   * [[VUID-VkDescriptorUpdateTemplateEntry-descriptor-02227]]
-    If pname:descriptor type is
+    If pname:descriptorType is
     ename:VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK, pname:descriptorCount
     must: be an integer multiple of `4`
 endif::VK_COMPUTE_VERSION_1_3,VK_EXT_inline_uniform_block[]
@@ -4421,7 +4449,7 @@ include::{generated}/api/protos/vkDestroyDescriptorUpdateTemplateKHR.adoc[]
 endif::VK_KHR_descriptor_update_template[]
 
   * pname:device is the logical device that has been used to create the
-    descriptor update template
+    descriptor update template.
   * pname:descriptorUpdateTemplate is the descriptor update template to
     destroy.
   * pname:pAllocator controls host memory allocation as described in the
@@ -4458,7 +4486,7 @@ include::{generated}/api/protos/vkUpdateDescriptorSetWithTemplateKHR.adoc[]
 endif::VK_KHR_descriptor_update_template[]
 
   * pname:device is the logical device that updates the descriptor set.
-  * pname:descriptorSet is the descriptor set to update
+  * pname:descriptorSet is the descriptor set to update.
   * pname:descriptorUpdateTemplate is a slink:VkDescriptorUpdateTemplate
     object specifying the update mapping between pname:pData and the
     descriptor set to update.
@@ -4510,7 +4538,7 @@ const VkDescriptorUpdateTemplateEntry descriptorUpdateTemplateEntries[] =
 {
     // binding to a single image descriptor
     {
-        .binding = 0,
+        .dstBinding = 0,
         .dstArrayElement = 0,
         .descriptorCount = 1,
         .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -4520,7 +4548,7 @@ const VkDescriptorUpdateTemplateEntry descriptorUpdateTemplateEntries[] =
 
     // binding to an array of buffer descriptors
     {
-        .binding = 1,
+        .dstBinding = 1,
         .dstArrayElement = 0,
         .descriptorCount = 3,
         .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
@@ -4530,7 +4558,7 @@ const VkDescriptorUpdateTemplateEntry descriptorUpdateTemplateEntries[] =
 
     // binding to an array of buffer views
     {
-        .binding = 2,
+        .dstBinding = 2,
         .dstArrayElement = 0,
         .descriptorCount = 2,
         .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER,
@@ -4774,7 +4802,7 @@ ifdef::VK_NV_per_stage_descriptor_set[]
     If the <<features-dynamicPipelineLayout, pname:dynamicPipelineLayout>>
     feature is enabled, pname:layout can: be dlink:VK_NULL_HANDLE and the
     layout must: be specified by chaining the
-    slink:VkPipelineLayoutCreateInfo structure off the pname:pNext
+    slink:VkPipelineLayoutCreateInfo structure off the pname:pNext.
 endif::VK_NV_per_stage_descriptor_set[]
   * pname:firstSet is the set number of the first descriptor set to be
     bound.
@@ -4970,8 +4998,8 @@ endif::VK_KHR_maintenance6[]
 ifdef::VK_NV_per_stage_descriptor_set[]
     If the <<features-dynamicPipelineLayout, pname:dynamicPipelineLayout>>
     feature is enabled, pname:layout can: be dlink:VK_NULL_HANDLE and the
-    layout must: be specified by chaining slink:VkPipelineLayoutCreateInfo
-    structure off the pname:pNext
+    layout must: be specified by chaining a slink:VkPipelineLayoutCreateInfo
+    structure off the pname:pNext.
 endif::VK_NV_per_stage_descriptor_set[]
   * pname:set is the set number of the descriptor set in the pipeline layout
     that will be updated.
@@ -5065,7 +5093,7 @@ const VkDescriptorUpdateTemplateEntry descriptorUpdateTemplateEntries[] =
 {
     // binding to a single image descriptor
     {
-        .binding = 0,
+        .dstBinding = 0,
         .dstArrayElement = 0,
         .descriptorCount = 1,
         .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -5155,8 +5183,8 @@ endif::VK_KHR_maintenance6[]
 ifdef::VK_NV_per_stage_descriptor_set[]
     If the <<features-dynamicPipelineLayout, pname:dynamicPipelineLayout>>
     feature is enabled, pname:layout can: be dlink:VK_NULL_HANDLE and the
-    layout must: be specified by chaining slink:VkPipelineLayoutCreateInfo
-    structure off the pname:pNext
+    layout must: be specified by chaining a slink:VkPipelineLayoutCreateInfo
+    structure off the pname:pNext.
 endif::VK_NV_per_stage_descriptor_set[]
   * pname:set is the set number of the descriptor set in the pipeline layout
     that will be updated.
@@ -5306,8 +5334,8 @@ endif::VK_KHR_maintenance6[]
 ifdef::VK_NV_per_stage_descriptor_set[]
     If the <<features-dynamicPipelineLayout, pname:dynamicPipelineLayout>>
     feature is enabled, pname:layout can: be dlink:VK_NULL_HANDLE and the
-    layout must: be specified by chaining slink:VkPipelineLayoutCreateInfo
-    structure off the pname:pNext
+    layout must: be specified by chaining a slink:VkPipelineLayoutCreateInfo
+    structure off the pname:pNext.
 endif::VK_NV_per_stage_descriptor_set[]
   * pname:stageFlags is a bitmask of elink:VkShaderStageFlagBits specifying
     the shader stages that will use the push constants in the updated range.

@@ -140,9 +140,9 @@ beginning of the command buffer next executed in the same queue.
 This applies to both primary and secondary command buffers, where a primary
 command buffer submitted to a queue will inherit state from the previously
 submitted command buffer to that queue, secondary command buffers will
-inherit state from the primary or seconard command buffer they are executed
-in, and after a seconard command buffer is executed, its state inherited by
-the primary or secondary command buffer that executed it.
+inherit state from the primary or secondary command buffer they are executed
+in, and after a secondary command buffer is executed, its state is inherited
+by the primary or secondary command buffer that executed it.
 Command buffers executed in one queue do not inherit state from any command
 buffers executed in another queue.
 endif::VK_NV_command_buffer_inheritance[]
@@ -482,7 +482,7 @@ endif::VK_EXT_legacy_dithering[]
 endif::VK_GRAPHICS_VERSION_1_3,VK_KHR_dynamic_rendering[]
 ifdef::VK_AMDX_shader_enqueue[]
   * ename:VK_PIPELINE_CREATE_2_EXECUTION_GRAPH_BIT_AMDX specifies that the
-    pipeline will be used in an <<executiongraphs, execution graph>>
+    pipeline will be used in an <<executiongraphs, execution graph>>.
 endif::VK_AMDX_shader_enqueue[]
 ifdef::VK_ARM_pipeline_opacity_micromap[]
   * ename:VK_PIPELINE_CREATE_2_DISALLOW_OPACITY_MICROMAP_BIT_ARM specifies
@@ -1044,8 +1044,8 @@ endif::VK_EXT_graphics_pipeline_library[]
   * [[VUID-VkComputePipelineCreateInfo-None-11367]]
     {empty}
 ifdef::VK_EXT_descriptor_heap[]
-    If slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not
-    include ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
+    If slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
+    ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     pname:layout must: not be dlink:VK_NULL_HANDLE
 ****
@@ -1173,11 +1173,11 @@ include::{chapters}/commonvalidity/shader_descriptor_heap_common.adoc[]
     ename:VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT
 ifdef::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
   * [[VUID-VkPipelineShaderStageCreateInfo-stage-02091]]
-    If the <<features-meshShader, pname:meshShaders>> feature is not
-    enabled, pname:stage must: not be ename:VK_SHADER_STAGE_MESH_BIT_EXT
+    If the <<features-meshShader, pname:meshShader>> feature is not enabled,
+    pname:stage must: not be ename:VK_SHADER_STAGE_MESH_BIT_EXT
   * [[VUID-VkPipelineShaderStageCreateInfo-stage-02092]]
-    If the <<features-taskShader, pname:taskShaders>> feature is not
-    enabled, pname:stage must: not be ename:VK_SHADER_STAGE_TASK_BIT_EXT
+    If the <<features-taskShader, pname:taskShader>> feature is not enabled,
+    pname:stage must: not be ename:VK_SHADER_STAGE_TASK_BIT_EXT
 endif::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
 
 ifdef::VK_HUAWEI_cluster_culling_shader[]
@@ -1203,23 +1203,6 @@ ifndef::VKSC_VERSION_1_0[]
     pname:pName must: be the name of an code:OpEntryPoint in pname:module
     with an execution model that matches pname:stage
 endif::VKSC_VERSION_1_0[]
-  * [[VUID-VkPipelineShaderStageCreateInfo-maxClipDistances-00708]]
-    If the identified entry point includes any variable in its interface
-    that is declared with the code:ClipDistance code:BuiltIn decoration,
-    that variable must: not have an array size greater than
-    sname:VkPhysicalDeviceLimits::pname:maxClipDistances
-  * [[VUID-VkPipelineShaderStageCreateInfo-maxCullDistances-00709]]
-    If the identified entry point includes any variable in its interface
-    that is declared with the code:CullDistance code:BuiltIn decoration,
-    that variable must: not have an array size greater than
-    sname:VkPhysicalDeviceLimits::pname:maxCullDistances
-  * [[VUID-VkPipelineShaderStageCreateInfo-maxCombinedClipAndCullDistances-00710]]
-    If the identified entry point includes variables in its interface that
-    are declared with the code:ClipDistance code:BuiltIn decoration and
-    variables in its interface that are declared with the code:CullDistance
-    code:BuiltIn decoration, those variables must: not have array sizes
-    which sum to more than
-    sname:VkPhysicalDeviceLimits::pname:maxCombinedClipAndCullDistances
   * [[VUID-VkPipelineShaderStageCreateInfo-maxSampleMaskWords-00711]]
     If the identified entry point includes any variable in its interface
     that is declared with the code:SampleMask code:BuiltIn decoration, that
@@ -1382,7 +1365,7 @@ ifdef::VK_EXT_shader_module_identifier[]
     pname:module must: be a valid slink:VkShaderModule, or
 endif::VK_EXT_shader_module_identifier[]
 ifndef::VK_EXT_shader_module_identifier[]
-    If pname:module is dlink:VK_NULL_HANDLE]
+    If pname:module is dlink:VK_NULL_HANDLE
 endif::VK_EXT_shader_module_identifier[]
     there must: be a valid slink:VkShaderModuleCreateInfo structure in the
     pname:pNext chain
@@ -1532,8 +1515,6 @@ include::{generated}/api/structs/VkPipelineShaderStageRequiredSubgroupSizeCreate
 endif::VK_EXT_subgroup_size_control[]
 
 ifdef::VK_EXT_shader_object[]
-or the equiavlent
-
 include::{generated}/api/structs/VkShaderRequiredSubgroupSizeCreateInfoEXT.adoc[]
 endif::VK_EXT_shader_object[]
 
@@ -1559,7 +1540,7 @@ endif::VK_EXT_shader_object[]
   * [[VUID-VkPipelineShaderStageRequiredSubgroupSizeCreateInfo-requiredSubgroupSize-02760]]
     pname:requiredSubgroupSize must: be a power-of-two integer
   * [[VUID-VkPipelineShaderStageRequiredSubgroupSizeCreateInfo-requiredSubgroupSize-02761]]
-    pname:requiredSubgroupSize must: be greater or equal to
+    pname:requiredSubgroupSize must: be greater than or equal to
     <<limits-minSubgroupSize, pname:minSubgroupSize>>
   * [[VUID-VkPipelineShaderStageRequiredSubgroupSizeCreateInfo-requiredSubgroupSize-02762]]
     pname:requiredSubgroupSize must: be less than or equal to
@@ -1948,7 +1929,7 @@ command.
     by flink:vkGetPipelineIndirectMemoryRequirementsNV
   * [[VUID-VkComputePipelineIndirectBufferInfoNV-pipelineDeviceAddressCaptureReplay-09014]]
     If pname:pipelineDeviceAddressCaptureReplay is non-zero then the
-    <<features-deviceGeneratedComputePipelines,
+    <<features-deviceGeneratedComputeCaptureReplay,
     sname:VkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV::pname:deviceGeneratedComputeCaptureReplay>>
     feature must: be enabled
   * [[VUID-VkComputePipelineIndirectBufferInfoNV-pipelineDeviceAddressCaptureReplay-09015]]
@@ -2239,6 +2220,7 @@ endif::VK_EXT_extended_dynamic_state3[]
     state used when rasterization is enabled for any color attachments
     accessed during rendering.
 ifdef::VK_EXT_extended_dynamic_state3[]
+ifdef::VK_EXT_extended_dynamic_state2[]
     [[pipelines-pColorBlendState-null]] If the
     `apiext:VK_EXT_extended_dynamic_state3` extension is enabled, it can: be
     `NULL` if the pipeline is created with all of
@@ -2248,6 +2230,7 @@ ifdef::VK_EXT_extended_dynamic_state3[]
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_EQUATION_EXT,
     ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT, and
     ename:VK_DYNAMIC_STATE_BLEND_CONSTANTS dynamic states set.
+endif::VK_EXT_extended_dynamic_state2[]
 endif::VK_EXT_extended_dynamic_state3[]
   * pname:pDynamicState is a pointer to a
     slink:VkPipelineDynamicStateCreateInfo structure defining which
@@ -2692,9 +2675,11 @@ endif::VK_NV_mesh_shader+VK_EXT_mesh_shader[]
     pre-rasterization shader state>> and pname:pStages includes a
     tessellation control shader stage,
 ifdef::VK_EXT_extended_dynamic_state3[]
+ifdef::VK_EXT_extended_dynamic_state2[]
     and the `apiext:VK_EXT_extended_dynamic_state3` extension is not enabled
     or the ename:VK_DYNAMIC_STATE_PATCH_CONTROL_POINTS_EXT dynamic state is
     not set,
+endif::VK_EXT_extended_dynamic_state2[]
 endif::VK_EXT_extended_dynamic_state3[]
     pname:pTessellationState must: be a valid pointer to a valid
     slink:VkPipelineTessellationStateCreateInfo structure
@@ -2725,7 +2710,7 @@ endif::VK_EXT_extended_dynamic_state3[]
     If the pipeline requires <<pipelines-graphics-subsets-pre-rasterization,
     pre-rasterization shader state>> and pname:pStages includes tessellation
     shader stages, and the shader code of both contain an
-    code:OpExecutionMode instruction specifying the out patch size in the
+    code:OpExecutionMode instruction specifying the output patch size in the
     pipeline, they must: both specify the same patch size
   * [[VUID-VkGraphicsPipelineCreateInfo-pStages-08888]]
     If the pipeline is being created with
@@ -2738,13 +2723,13 @@ ifdef::VK_EXT_extended_dynamic_state3[]
     <<limits-dynamicPrimitiveTopologyUnrestricted,pname:dynamicPrimitiveTopologyUnrestricted>>
     is ename:VK_FALSE,
 endif::VK_EXT_extended_dynamic_state3[]
-    the pname:topology member of pname:pInputAssembly must: be
+    the pname:topology member of pname:pInputAssemblyState must: be
     ename:VK_PRIMITIVE_TOPOLOGY_PATCH_LIST
   * [[VUID-VkGraphicsPipelineCreateInfo-topology-08889]]
     If the pipeline is being created with
     <<pipelines-graphics-subsets-pre-rasterization, pre-rasterization shader
     state>> and <<pipelines-graphics-subsets-vertex-input, vertex input
-    state>> and the pname:topology member of pname:pInputAssembly is
+    state>> and the pname:topology member of pname:pInputAssemblyState is
     ename:VK_PRIMITIVE_TOPOLOGY_PATCH_LIST,
 ifdef::VK_EXT_extended_dynamic_state3[]
     and either ename:VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY dynamic state is
@@ -2767,7 +2752,7 @@ endif::VK_GRAPHICS_VERSION_1_4,VK_KHR_maintenance5[]
   * [[VUID-VkGraphicsPipelineCreateInfo-topology-08773]]
     If the pipeline is being created with a code:Vertex {ExecutionModel} and
     no code:TessellationEvaluation or code:Geometry {ExecutionModel}, and
-    the pname:topology member of pname:pInputAssembly is
+    the pname:topology member of pname:pInputAssemblyState is
     ename:VK_PRIMITIVE_TOPOLOGY_POINT_LIST,
 ifdef::VK_EXT_extended_dynamic_state3[]
     and either ename:VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY dynamic state is
@@ -2956,8 +2941,10 @@ endif::VK_EXT_extended_dynamic_state3[]
     created with <<pipelines-graphics-subsets-fragment-output, fragment
     output interface state>>, and pname:subpass uses color attachments,
 ifdef::VK_EXT_extended_dynamic_state3[]
+ifdef::VK_EXT_extended_dynamic_state2[]
     and <<pipelines-pColorBlendState-null,related dynamic state is not
     set>>,
+endif::VK_EXT_extended_dynamic_state2[]
 endif::VK_EXT_extended_dynamic_state3[]
     pname:pColorBlendState must: be a valid pointer to a valid
     slink:VkPipelineColorBlendStateCreateInfo structure
@@ -3010,7 +2997,7 @@ ifdef::VK_EXT_sample_locations[]
     fragment output interface state>>, and pname:rasterizationSamples and
     pname:sampleLocationsInfo are not dynamic, and
     slink:VkPipelineSampleLocationsStateCreateInfoEXT::pname:sampleLocationsEnable
-    the included in the pname:pNext chain of pname:pMultisampleState is
+    included in the pname:pNext chain of pname:pMultisampleState is
     ename:VK_TRUE or ename:VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_ENABLE_EXT is
     used, pname:sampleLocationsInfo.sampleLocationGridSize.height must:
     evenly divide
@@ -3142,7 +3129,7 @@ ifdef::VK_EXT_mesh_shader[]
   * [[VUID-VkGraphicsPipelineCreateInfo-renderPass-12325]]
     If pname:renderPass is not dlink:VK_NULL_HANDLE, the pipeline is being
     created with <<pipelines-graphics-subsets-pre-rasterization,
-    pre-rasterization shader state>>, pname:pStages include a mesh shader,
+    pre-rasterization shader state>>, pname:pStages includes a mesh shader,
     and pname:subpass viewMask is not `0`, then the index of the most
     significant bit in pname:viewMask must: be less than
     <<limits-maxMeshMultiviewViewCount, pname:maxMeshMultiviewViewCount>>
@@ -4007,6 +3994,7 @@ endif::VK_EXT_graphics_pipeline_library[]
     slink:VkPipelineRenderingCreateInfo::pname:pColorAttachmentFormats is
     not ename:VK_FORMAT_UNDEFINED,
 ifdef::VK_EXT_extended_dynamic_state3[]
+ifdef::VK_EXT_extended_dynamic_state2[]
     and the `apiext:VK_EXT_extended_dynamic_state3` extension is not
     enabled, or any of the ename:VK_DYNAMIC_STATE_LOGIC_OP_ENABLE_EXT,
     ename:VK_DYNAMIC_STATE_LOGIC_OP_EXT,
@@ -4014,6 +4002,7 @@ ifdef::VK_EXT_extended_dynamic_state3[]
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_EQUATION_EXT,
     ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT, or
     ename:VK_DYNAMIC_STATE_BLEND_CONSTANTS dynamic states are not set,
+endif::VK_EXT_extended_dynamic_state2[]
 endif::VK_EXT_extended_dynamic_state3[]
     pname:pColorBlendState must: be a valid pointer to a valid
     slink:VkPipelineColorBlendStateCreateInfo structure
@@ -4021,16 +4010,17 @@ endif::VK_EXT_extended_dynamic_state3[]
     If pname:pColorBlendState is not `NULL` it must: be a valid pointer to a
     valid slink:VkPipelineColorBlendStateCreateInfo structure
   * [[VUID-VkGraphicsPipelineCreateInfo-renderPass-06055]]
-    If pname:renderPass is dlink:VK_NULL_HANDLE, pname:pColorBlendState is
-    not dynamic, and the pipeline is being created with
-    <<pipelines-graphics-subsets-fragment-output, fragment output interface
-    state>>, pname:pColorBlendState->attachmentCount must: be equal to
+    If pname:renderPass is dlink:VK_NULL_HANDLE, the pname:attachmentCount
+    member of pname:pColorBlendState is not ignored, and the pipeline is
+    being created with <<pipelines-graphics-subsets-fragment-output,
+    fragment output interface state>>,
+    pname:pColorBlendState->attachmentCount must: be equal to
     slink:VkPipelineRenderingCreateInfo::pname:colorAttachmentCount
 ifdef::VK_EXT_custom_resolve[]
   * [[VUID-VkGraphicsPipelineCreateInfo-renderPass-11504]]
     If pname:renderPass is dlink:VK_NULL_HANDLE, a
-    slink:VkCustomResolveCreateInfoEXT is in the pNext chain, and the
-    pipeline is being created with
+    slink:VkCustomResolveCreateInfoEXT structure is in the pname:pNext
+    chain, and the pipeline is being created with
     <<pipelines-graphics-subsets-fragment-output, fragment output interface
     state>>, slink:VkPipelineRenderingCreateInfo::pname:colorAttachmentCount
     must: be equal to
@@ -4070,7 +4060,7 @@ ifdef::VK_EXT_mesh_shader[]
   * [[VUID-VkGraphicsPipelineCreateInfo-renderPass-12326]]
     If pname:renderPass is dlink:VK_NULL_HANDLE, the pipeline is being
     created with <<pipelines-graphics-subsets-pre-rasterization,
-    pre-rasterization shader state>>, pname:pStages include a mesh shader,
+    pre-rasterization shader state>>, pname:pStages includes a mesh shader,
     and slink:VkPipelineRenderingCreateInfo::pname:viewMask is not `0`, then
     the index of the most significant bit in pname:viewMask must: be less
     than <<limits-maxMeshMultiviewViewCount,
@@ -4285,8 +4275,8 @@ endif::VK_EXT_extended_dynamic_state3[]
     <<pipelines-graphics-subsets-pre-rasterization, pre-rasterization shader
     state>>,
 ifdef::VK_EXT_descriptor_heap[]
-    and slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not
-    include ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
+    and slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
+    ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     pname:layout must: be a valid slink:VkPipelineLayout handle
   * [[VUID-VkGraphicsPipelineCreateInfo-renderPass-06603]]
@@ -4353,7 +4343,7 @@ ifndef::VK_AMDX_shader_enqueue[If]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06612]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes only
@@ -4368,7 +4358,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-pLibraries-06613]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
@@ -4383,7 +4373,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06614]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes only
@@ -4398,7 +4388,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-pLibraries-06615]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
@@ -4413,7 +4403,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06616]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes only
@@ -4431,7 +4421,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-pLibraries-06617]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
@@ -4449,7 +4439,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06618]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes only
@@ -4464,7 +4454,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-pLibraries-06619]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
@@ -4478,7 +4468,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06620]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes only
@@ -4492,7 +4482,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-pLibraries-06621]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, and
 endif::VK_EXT_descriptor_heap[]
     one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
@@ -4506,7 +4496,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06679]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, and
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes only
@@ -4522,7 +4512,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-pLibraries-06681]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
@@ -4538,7 +4528,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06756]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes only
@@ -4554,7 +4544,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06757]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes only
@@ -4570,7 +4560,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-pLibraries-06758]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
@@ -4586,7 +4576,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06682]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, and
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes both
@@ -4597,7 +4587,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06683]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes
@@ -4795,7 +4785,7 @@ endif::VK_GRAPHICS_VERSION_1_3,VK_KHR_dynamic_rendering[]
     If one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
     was created with
     ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_OUTPUT_INTERFACE_BIT_EXT and
-    a value of pname:pMultisampleState->sampleShadingEnable equal
+    a value of pname:pMultisampleState->sampleShadingEnable equal to
     ename:VK_TRUE, and if a different element of
     slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries was created with
     ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_SHADER_BIT_EXT, the
@@ -4814,7 +4804,7 @@ endif::VK_GRAPHICS_VERSION_1_3,VK_KHR_dynamic_rendering[]
     If one element of slink:VkPipelineLibraryCreateInfoKHR::pname:pLibraries
     was created with
     ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_OUTPUT_INTERFACE_BIT_EXT and
-    a value of pname:pMultisampleState->sampleShadingEnable equal
+    a value of pname:pMultisampleState->sampleShadingEnable equal to
     ename:VK_TRUE, and if
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes
     ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_SHADER_BIT_EXT,
@@ -4856,7 +4846,7 @@ endif::VK_EXT_extended_dynamic_state3[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06642]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes
@@ -4865,8 +4855,8 @@ endif::VK_EXT_descriptor_heap[]
     must: be a valid slink:VkPipelineLayout handle
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06643]]
     If slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes
-    ename:VK_GRAPHICS_PIPELINE_LIBRARY_PRE_RASTERIZATION_SHADERS_BIT_EXT, or
-    ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_SHADER_BIT_EXT,
+    ename:VK_GRAPHICS_PIPELINE_LIBRARY_PRE_RASTERIZATION_SHADERS_BIT_EXT,
+    ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_SHADER_BIT_EXT, or
     ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_OUTPUT_INTERFACE_BIT_EXT,
     and pname:renderPass is not dlink:VK_NULL_HANDLE, pname:renderPass must:
     be a valid slink:VkRenderPass handle
@@ -4900,7 +4890,7 @@ endif::VK_KHR_pipeline_executable_properties[]
   * [[VUID-VkGraphicsPipelineCreateInfo-None-07826]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     the pipeline includes a <<pipelines-graphics-subsets-complete, complete
@@ -4910,7 +4900,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-layout-07827]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     the pipeline includes a <<pipelines-graphics-subsets-complete, complete
@@ -4922,7 +4912,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06729]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     pname:flags includes
@@ -4938,7 +4928,7 @@ endif::VK_EXT_descriptor_heap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-06730]]
     If
 ifdef::VK_EXT_descriptor_heap[]
-    slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not include
+    slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     pname:flags does not include
@@ -4985,12 +4975,14 @@ endif::VK_EXT_conservative_rasterization[]
     state>>, any value of pname:stage must: not be set in more than one
     element of pname:pStages
 ifdef::VK_EXT_extended_dynamic_state3[]
+ifdef::VK_KHR_maintenance2,VK_GRAPHICS_VERSION_1_1[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3TessellationDomainOrigin-07370]]
     If the <<features-extendedDynamicState3TessellationDomainOrigin,
     pname:extendedDynamicState3TessellationDomainOrigin>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_TESSELLATION_DOMAIN_ORIGIN_EXT
+endif::VK_KHR_maintenance2,VK_GRAPHICS_VERSION_1_1[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3DepthClampEnable-07371]]
     If the <<features-extendedDynamicState3DepthClampEnable,
     pname:extendedDynamicState3DepthClampEnable>> feature is not enabled,
@@ -5045,24 +5037,30 @@ ifdef::VK_EXT_extended_dynamic_state3[]
     pname:extendedDynamicState3ColorWriteMask>> feature is not enabled,
     there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to ename:VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT
+ifdef::VK_EXT_transform_feedback[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3RasterizationStream-07381]]
     If the <<features-extendedDynamicState3RasterizationStream,
     pname:extendedDynamicState3RasterizationStream>> feature is not enabled,
     there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_RASTERIZATION_STREAM_EXT
+endif::VK_EXT_transform_feedback[]
+ifdef::VK_EXT_conservative_rasterization[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3ConservativeRasterizationMode-07382]]
     If the <<features-extendedDynamicState3ConservativeRasterizationMode,
     pname:extendedDynamicState3ConservativeRasterizationMode>> feature is
     not enabled, there must: be no element of the pname:pDynamicStates
     member of pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_CONSERVATIVE_RASTERIZATION_MODE_EXT
+endif::VK_EXT_conservative_rasterization[]
+ifdef::VK_EXT_conservative_rasterization[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3ExtraPrimitiveOverestimationSize-07383]]
     If the <<features-extendedDynamicState3ExtraPrimitiveOverestimationSize,
     pname:extendedDynamicState3ExtraPrimitiveOverestimationSize>> feature is
     not enabled, there must: be no element of the pname:pDynamicStates
     member of pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_EXTRA_PRIMITIVE_OVERESTIMATION_SIZE_EXT
+endif::VK_EXT_conservative_rasterization[]
 ifdef::VK_EXT_conservative_rasterization[]
   * [[VUID-VkGraphicsPipelineCreateInfo-pDynamicState-09639]]
     If the pipeline requires <<pipelines-graphics-subsets-pre-rasterization,
@@ -5074,106 +5072,140 @@ ifdef::VK_EXT_conservative_rasterization[]
     slink:VkPipelineRasterizationConservativeStateCreateInfoEXT in its
     pname:pNext chain
 endif::VK_EXT_conservative_rasterization[]
+ifdef::VK_EXT_depth_clip_enable[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3DepthClipEnable-07384]]
     If the <<features-extendedDynamicState3DepthClipEnable,
     pname:extendedDynamicState3DepthClipEnable>> feature is not enabled,
     there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to ename:VK_DYNAMIC_STATE_DEPTH_CLIP_ENABLE_EXT
+endif::VK_EXT_depth_clip_enable[]
+ifdef::VK_EXT_sample_locations[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3SampleLocationsEnable-07385]]
     If the <<features-extendedDynamicState3SampleLocationsEnable,
     pname:extendedDynamicState3SampleLocationsEnable>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_SAMPLE_LOCATIONS_ENABLE_EXT
+endif::VK_EXT_sample_locations[]
+ifdef::VK_EXT_blend_operation_advanced[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3ColorBlendAdvanced-07386]]
     If the <<features-extendedDynamicState3ColorBlendAdvanced,
     pname:extendedDynamicState3ColorBlendAdvanced>> feature is not enabled,
     there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_COLOR_BLEND_ADVANCED_EXT
+endif::VK_EXT_blend_operation_advanced[]
+ifdef::VK_EXT_provoking_vertex[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3ProvokingVertexMode-07387]]
     If the <<features-extendedDynamicState3ProvokingVertexMode,
     pname:extendedDynamicState3ProvokingVertexMode>> feature is not enabled,
     there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_PROVOKING_VERTEX_MODE_EXT
+endif::VK_EXT_provoking_vertex[]
+ifdef::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3LineRasterizationMode-07388]]
     If the <<features-extendedDynamicState3LineRasterizationMode,
     pname:extendedDynamicState3LineRasterizationMode>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_LINE_RASTERIZATION_MODE_EXT
+endif::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+ifdef::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3LineStippleEnable-07389]]
     If the <<features-extendedDynamicState3LineStippleEnable,
     pname:extendedDynamicState3LineStippleEnable>> feature is not enabled,
     there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_LINE_STIPPLE_ENABLE_EXT
+endif::VK_GRAPHICS_VERSION_1_4,VK_KHR_line_rasterization,VK_EXT_line_rasterization[]
+ifdef::VK_EXT_depth_clip_control[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3DepthClipNegativeOneToOne-07390]]
     If the <<features-extendedDynamicState3DepthClipNegativeOneToOne,
     pname:extendedDynamicState3DepthClipNegativeOneToOne>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_DEPTH_CLIP_NEGATIVE_ONE_TO_ONE_EXT
+endif::VK_EXT_depth_clip_control[]
+ifdef::VK_NV_clip_space_w_scaling[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3ViewportWScalingEnable-07391]]
     If the <<features-extendedDynamicState3ViewportWScalingEnable,
     pname:extendedDynamicState3ViewportWScalingEnable>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_VIEWPORT_W_SCALING_ENABLE_NV
+endif::VK_NV_clip_space_w_scaling[]
+ifdef::VK_NV_viewport_swizzle[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3ViewportSwizzle-07392]]
     If the <<features-extendedDynamicState3ViewportSwizzle,
     pname:extendedDynamicState3ViewportSwizzle>> feature is not enabled,
     there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to ename:VK_DYNAMIC_STATE_VIEWPORT_SWIZZLE_NV
+endif::VK_NV_viewport_swizzle[]
+ifdef::VK_NV_fragment_coverage_to_color[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3CoverageToColorEnable-07393]]
     If the <<features-extendedDynamicState3CoverageToColorEnable,
     pname:extendedDynamicState3CoverageToColorEnable>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_COVERAGE_TO_COLOR_ENABLE_NV
+endif::VK_NV_fragment_coverage_to_color[]
+ifdef::VK_NV_fragment_coverage_to_color[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3CoverageToColorLocation-07394]]
     If the <<features-extendedDynamicState3CoverageToColorLocation,
     pname:extendedDynamicState3CoverageToColorLocation>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_COVERAGE_TO_COLOR_LOCATION_NV
+endif::VK_NV_fragment_coverage_to_color[]
+ifdef::VK_NV_framebuffer_mixed_samples[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3CoverageModulationMode-07395]]
     If the <<features-extendedDynamicState3CoverageModulationMode,
     pname:extendedDynamicState3CoverageModulationMode>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_COVERAGE_MODULATION_MODE_NV
+endif::VK_NV_framebuffer_mixed_samples[]
+ifdef::VK_NV_framebuffer_mixed_samples[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3CoverageModulationTableEnable-07396]]
     If the <<features-extendedDynamicState3CoverageModulationTableEnable,
     pname:extendedDynamicState3CoverageModulationTableEnable>> feature is
     not enabled, there must: be no element of the pname:pDynamicStates
     member of pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_COVERAGE_MODULATION_TABLE_ENABLE_NV
+endif::VK_NV_framebuffer_mixed_samples[]
+ifdef::VK_NV_framebuffer_mixed_samples[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3CoverageModulationTable-07397]]
     If the <<features-extendedDynamicState3CoverageModulationTable,
     pname:extendedDynamicState3CoverageModulationTable>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_COVERAGE_MODULATION_TABLE_NV
+endif::VK_NV_framebuffer_mixed_samples[]
+ifdef::VK_NV_coverage_reduction_mode[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3CoverageReductionMode-07398]]
     If the <<features-extendedDynamicState3CoverageReductionMode,
     pname:extendedDynamicState3CoverageReductionMode>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_COVERAGE_REDUCTION_MODE_NV
+endif::VK_NV_coverage_reduction_mode[]
+ifdef::VK_NV_representative_fragment_test[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3RepresentativeFragmentTestEnable-07399]]
     If the <<features-extendedDynamicState3RepresentativeFragmentTestEnable,
     pname:extendedDynamicState3RepresentativeFragmentTestEnable>> feature is
     not enabled, there must: be no element of the pname:pDynamicStates
     member of pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_REPRESENTATIVE_FRAGMENT_TEST_ENABLE_NV
+endif::VK_NV_representative_fragment_test[]
+ifdef::VK_NV_shading_rate_image[]
   * [[VUID-VkGraphicsPipelineCreateInfo-extendedDynamicState3ShadingRateImageEnable-07400]]
     If the <<features-extendedDynamicState3ShadingRateImageEnable,
     pname:extendedDynamicState3ShadingRateImageEnable>> feature is not
     enabled, there must: be no element of the pname:pDynamicStates member of
     pname:pDynamicState set to
     ename:VK_DYNAMIC_STATE_SHADING_RATE_IMAGE_ENABLE_NV
+endif::VK_NV_shading_rate_image[]
 endif::VK_EXT_extended_dynamic_state3[]
 ifdef::VK_KHR_opacity_micromap,VK_EXT_opacity_micromap[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-07401]]
@@ -5262,21 +5294,6 @@ ifdef::VK_EXT_shader_tile_image[]
     slink:VkStencilOpState::pname:writeMask for both pname:front and
     pname:back in slink:VkPipelineDepthStencilStateCreateInfo must: be `0`
 endif::VK_EXT_shader_tile_image[]
-ifdef::VK_GRAPHICS_VERSION_1_3,VK_KHR_dynamic_rendering[]
-  * [[VUID-VkGraphicsPipelineCreateInfo-renderPass-08744]]
-    If pname:renderPass is dlink:VK_NULL_HANDLE, the pipeline requires
-    <<pipelines-graphics-subsets-fragment-output, fragment output state>> or
-    <<pipelines-graphics-subsets-fragment-shader, fragment shader state>>,
-    the pipeline enables <<primsrast-sampleshading, sample shading>>,
-    pname:rasterizationSamples is not dynamic, and the pname:pNext chain
-    includes a slink:VkPipelineRenderingCreateInfo structure,
-    pname:rasterizationSamples must: be a valid elink:VkSampleCountFlagBits
-    value that is set in pname:imageCreateSampleCounts (as defined in
-    <<resources-image-creation-limits,Image Creation Limits>>) for every
-    element of pname:depthAttachmentFormat, pname:stencilAttachmentFormat
-    and the pname:pColorAttachmentFormats array which is not
-    ename:VK_FORMAT_UNDEFINED
-endif::VK_GRAPHICS_VERSION_1_3,VK_KHR_dynamic_rendering[]
 ifndef::VK_EXT_graphics_pipeline_library[]
   * [[VUID-VkGraphicsPipelineCreateInfo-None-08893]]
     The pipeline must: be created with
@@ -5354,10 +5371,10 @@ endif::VK_EXT_extended_dynamic_state2,VK_GRAPHICS_VERSION_1_3[]
     <<pipelines-graphics-subsets-fragment-shader, fragment shader state>>
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-08906]]
     If slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes
-    ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_SHADER_BIT_EXT,
+    ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_OUTPUT_INTERFACE_BIT_EXT,
     <<pipelines-graphics-subsets-pre-rasterization, pre-rasterization shader
     state>> is specified either in a library or by the inclusion of
-    ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_OUTPUT_INTERFACE_BIT_EXT,
+    ename:VK_GRAPHICS_PIPELINE_LIBRARY_PRE_RASTERIZATION_SHADERS_BIT_EXT,
     and that state
 ifdef::VK_EXT_extended_dynamic_state2,VK_GRAPHICS_VERSION_1_3[]
     either includes ename:VK_DYNAMIC_STATE_RASTERIZER_DISCARD_ENABLE or
@@ -5368,9 +5385,9 @@ endif::VK_EXT_extended_dynamic_state2,VK_GRAPHICS_VERSION_1_3[]
     state>>
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-08907]]
     If slink:VkGraphicsPipelineLibraryCreateInfoEXT::pname:flags includes
-    ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_SHADER_BIT_EXT, and
-    <<pipelines-graphics-subsets-pre-rasterization, pre-rasterization shader
-    state>> is not specified, the pipeline must: define
+    ename:VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_OUTPUT_INTERFACE_BIT_EXT,
+    and <<pipelines-graphics-subsets-pre-rasterization, pre-rasterization
+    shader state>> is not specified, the pipeline must: define
     <<pipelines-graphics-subsets-fragment-output,fragment output interface
     state>>
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-08909]]
@@ -5451,7 +5468,7 @@ ifdef::VK_KHR_fragment_shading_rate[]
   * [[VUID-VkGraphicsPipelineCreateInfo-externalFormatResolve-09308]]
     If the <<features-externalFormatResolve, pname:externalFormatResolve>>
     feature is enabled, the pipeline requires
-    <<pipelines-graphics-subsets-fragment-output, pre-rasterization shader
+    <<pipelines-graphics-subsets-pre-rasterization, pre-rasterization shader
     state>> and <<pipelines-graphics-subsets-fragment-output, fragment
     output interface state>>, pname:renderPass is dlink:VK_NULL_HANDLE, and
     slink:VkExternalFormatANDROID::pname:externalFormat is not `0`, the last
@@ -5518,7 +5535,7 @@ ifdef::VK_KHR_fragment_shading_rate[]
   * [[VUID-VkGraphicsPipelineCreateInfo-externalFormatResolve-09317]]
     If the <<features-externalFormatResolve, pname:externalFormatResolve>>
     feature is enabled, the pipeline requires
-    <<pipelines-graphics-subsets-fragment-output, pre-rasterization shader
+    <<pipelines-graphics-subsets-pre-rasterization, pre-rasterization shader
     state>> and <<pipelines-graphics-subsets-fragment-output, fragment
     output interface state>>, pname:renderPass is not dlink:VK_NULL_HANDLE,
     and pname:subpass includes an external format resolve attachment, the
@@ -5556,13 +5573,13 @@ ifdef::VK_GRAPHICS_VERSION_1_4,VK_KHR_dynamic_rendering_local_read[]
 endif::VK_GRAPHICS_VERSION_1_4,VK_KHR_dynamic_rendering_local_read[]
 ifdef::VK_EXT_descriptor_heap+VK_EXT_graphics_pipeline_library[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-11273]]
-    If slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags includes
+    If slink:VkPipelineCreateFlags2CreateInfo::pname:flags includes
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, all libraries linked
     to this pipeline must: also have that flag set
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-11274]]
-    If slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not
-    include ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, all
-    libraries linked to this pipeline must: also not have that flag set
+    If slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
+    ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, all libraries linked
+    to this pipeline must: also not have that flag set
 endif::VK_EXT_descriptor_heap+VK_EXT_graphics_pipeline_library[]
 ifdef::VK_EXT_descriptor_buffer+VK_EXT_graphics_pipeline_library[]
   * [[VUID-VkGraphicsPipelineCreateInfo-flags-12355]]
@@ -5650,7 +5667,7 @@ endif::VK_KHR_dynamic_rendering[]
     active during rendering.
     It must: match slink:VkRenderingInfo::pname:viewMask when rendering.
   * pname:colorAttachmentCount is the number of entries in
-    pname:pColorAttachmentFormats
+    pname:pColorAttachmentFormats.
   * pname:pColorAttachmentFormats is a pointer to an array of elink:VkFormat
     values defining the format of color attachments used in this pipeline.
   * pname:depthAttachmentFormat is a elink:VkFormat value defining the
@@ -5747,14 +5764,14 @@ ifdef::VK_EXT_dynamic_rendering_unused_attachments[]
 and the <<features-dynamicRenderingUnusedAttachments,
 pname:dynamicRenderingUnusedAttachments>> feature is not enabled
 endif::VK_EXT_dynamic_rendering_unused_attachments[]
-, all pipelines used to draw in such render pass must: include this
+, all pipelines used to draw in such a render pass must: include this
 structure and have identical format information in it.
 When a dynamic render pass does not contain a custom resolve operation
 ifdef::VK_EXT_dynamic_rendering_unused_attachments[]
 and the <<features-dynamicRenderingUnusedAttachments,
 pname:dynamicRenderingUnusedAttachments>> feature is not enabled
 endif::VK_EXT_dynamic_rendering_unused_attachments[]
-, all pipelines used to draw in such render pass must: not include this
+, all pipelines used to draw in such a render pass must: not include this
 structure.
 
 ifdef::VK_EXT_dynamic_rendering_unused_attachments[]
@@ -5849,7 +5866,7 @@ implementations must: use the data in pname:pPipelineBinaries instead of
 recalculating it.
 Any shader module identifiers, shader modules, or chained
 slink:VkShaderModuleCreateInfo structures declared in
-slink:VkPipelineShaderStageCreateInfo instances, are ignored.
+slink:VkPipelineShaderStageCreateInfo instances are ignored.
 ifdef::VK_EXT_descriptor_heap[]
 Any slink:VkShaderDescriptorSetAndBindingMappingInfoEXT in the pname:pNext
 chains of slink:VkPipelineShaderStageCreateInfo instances are ignored.
@@ -6037,21 +6054,21 @@ ifdef::VK_EXT_depth_bias_control[or flink:vkCmdSetDepthBias2EXT]
     dynamically with flink:vkCmdSetStencilCompareMask before any draws are
     performed with a pipeline state with
     slink:VkPipelineDepthStencilStateCreateInfo member
-    pname:stencilTestEnable set to ename:VK_TRUE
+    pname:stencilTestEnable set to ename:VK_TRUE.
   * ename:VK_DYNAMIC_STATE_STENCIL_WRITE_MASK specifies that the
     pname:writeMask state in slink:VkPipelineDepthStencilStateCreateInfo for
     both pname:front and pname:back will be ignored and must: be set
     dynamically with flink:vkCmdSetStencilWriteMask before any draws are
     performed with a pipeline state with
     slink:VkPipelineDepthStencilStateCreateInfo member
-    pname:stencilTestEnable set to ename:VK_TRUE
+    pname:stencilTestEnable set to ename:VK_TRUE.
   * ename:VK_DYNAMIC_STATE_STENCIL_REFERENCE specifies that the
     pname:reference state in slink:VkPipelineDepthStencilStateCreateInfo for
     both pname:front and pname:back will be ignored and must: be set
     dynamically with flink:vkCmdSetStencilReference before any draws are
     performed with a pipeline state with
     slink:VkPipelineDepthStencilStateCreateInfo member
-    pname:stencilTestEnable set to ename:VK_TRUE
+    pname:stencilTestEnable set to ename:VK_TRUE.
 ifdef::VK_NV_clip_space_w_scaling[]
   * ename:VK_DYNAMIC_STATE_VIEWPORT_W_SCALING_NV specifies that the
     pname:pViewportWScalings state in
@@ -6059,7 +6076,7 @@ ifdef::VK_NV_clip_space_w_scaling[]
     must: be set dynamically with flink:vkCmdSetViewportWScalingNV before
     any draws are performed with a pipeline state with
     slink:VkPipelineViewportWScalingStateCreateInfoNV member
-    pname:viewportScalingEnable set to ename:VK_TRUE
+    pname:viewportWScalingEnable set to ename:VK_TRUE
 endif::VK_NV_clip_space_w_scaling[]
 ifdef::VK_EXT_discard_rectangles[]
   * ename:VK_DYNAMIC_STATE_DISCARD_RECTANGLE_EXT specifies that the
@@ -6186,7 +6203,7 @@ ifdef::VK_GRAPHICS_VERSION_1_3,VK_EXT_extended_dynamic_state[]
     pname:back will be ignored and must: be set dynamically with
     flink:vkCmdSetStencilOp before any draws are performed with a pipeline
     state with sname:VkPipelineDepthStencilStateCreateInfo member
-    pname:stencilTestEnable set to ename:VK_TRUE
+    pname:stencilTestEnable set to ename:VK_TRUE.
 endif::VK_GRAPHICS_VERSION_1_3,VK_EXT_extended_dynamic_state[]
 ifdef::VK_GRAPHICS_VERSION_1_3,VK_EXT_extended_dynamic_state2[]
 ifdef::VK_EXT_extended_dynamic_state2[]
@@ -6242,7 +6259,7 @@ ifdef::VK_EXT_vertex_input_dynamic_state[]
   * ename:VK_DYNAMIC_STATE_VERTEX_INPUT_EXT specifies that the
     pname:pVertexInputState state will be ignored and must: be set
     dynamically with flink:vkCmdSetVertexInputEXT before any drawing
-    commands
+    commands.
 endif::VK_EXT_vertex_input_dynamic_state[]
 ifdef::VK_EXT_color_write_enable[]
   * ename:VK_DYNAMIC_STATE_COLOR_WRITE_ENABLE_EXT specifies that the
@@ -6647,7 +6664,7 @@ include::{generated}/api/structs/VkGraphicsShaderGroupCreateInfoNV.adoc[]
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * pname:stageCount is the number of entries in the pname:pStages array.
-  * pname:pStages is a pointer to an array
+  * pname:pStages is a pointer to an array of
     slink:VkPipelineShaderStageCreateInfo structures specifying the set of
     the shader stages to be included in this shader group.
   * pname:pVertexInputState is a pointer to a
@@ -6710,17 +6727,17 @@ ifdef::VK_NV_ray_tracing[]
 include::{generated}/api/enums/VkRayTracingShaderGroupTypeNV.adoc[]
 endif::VK_NV_ray_tracing[]
 
-  * ename:VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_KHR specifies that a
-    shader group with a single ename:VK_SHADER_STAGE_RAYGEN_BIT_KHR,
+  * ename:VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_KHR specifies a shader
+    group with a single ename:VK_SHADER_STAGE_RAYGEN_BIT_KHR,
     ename:VK_SHADER_STAGE_MISS_BIT_KHR, or
     ename:VK_SHADER_STAGE_CALLABLE_BIT_KHR shader in it.
   * ename:VK_RAY_TRACING_SHADER_GROUP_TYPE_TRIANGLES_HIT_GROUP_KHR specifies
-    that a shader group that only hits triangles and must: not contain an
+    a shader group that only hits triangles and must: not contain an
     intersection shader, only closest hit and any-hit shaders.
   * ename:VK_RAY_TRACING_SHADER_GROUP_TYPE_PROCEDURAL_HIT_GROUP_KHR
-    specifies that a shader group that only intersects with custom geometry
-    and must: contain an intersection shader and may: contain closest hit
-    and any-hit shaders.
+    specifies a shader group that only intersects with custom geometry and
+    must: contain an intersection shader and may: contain closest hit and
+    any-hit shaders.
 
 [NOTE]
 ====
@@ -7129,13 +7146,13 @@ ifdef::VK_ARM_pipeline_opacity_micromap[]
 endif::VK_ARM_pipeline_opacity_micromap[]
 ifdef::VK_EXT_descriptor_heap+VK_KHR_pipeline_library[]
   * [[VUID-VkRayTracingPipelineCreateInfoKHR-flags-11275]]
-    If slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags includes
+    If slink:VkPipelineCreateFlags2CreateInfo::pname:flags includes
     ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, all libraries linked
     to this pipeline must: also have that flag set
   * [[VUID-VkRayTracingPipelineCreateInfoKHR-flags-11276]]
-    If slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not
-    include ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, all
-    libraries linked to this pipeline must: also not have that flag set
+    If slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
+    ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT, all libraries linked
+    to this pipeline must: also not have that flag set
 endif::VK_EXT_descriptor_heap+VK_KHR_pipeline_library[]
 ifdef::VK_EXT_descriptor_buffer+VK_KHR_pipeline_library[]
   * [[VUID-VkRayTracingPipelineCreateInfoKHR-flags-12361]]
@@ -7150,8 +7167,8 @@ endif::VK_EXT_descriptor_buffer+VK_KHR_pipeline_library[]
   * [[VUID-VkRayTracingPipelineCreateInfoKHR-None-11369]]
     {empty}
 ifdef::VK_EXT_descriptor_heap[]
-    If slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not
-    include ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
+    If slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
+    ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     pname:layout must: not be dlink:VK_NULL_HANDLE
 ****
@@ -7248,13 +7265,13 @@ include::{generated}/api/structs/VkRayTracingShaderGroupCreateInfoKHR.adoc[]
     slink:VkPhysicalDeviceRayTracingPipelineFeaturesKHR::pname:rayTracingPipelineShaderGroupHandleCaptureReplay
     is ename:VK_FALSE.
 
-ifdef::VK_EXT_pipeline_library_group_handles[]
+ifdef::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
 If the pipeline is created with ename:VK_PIPELINE_CREATE_LIBRARY_BIT_KHR and
 the <<features-pipelineLibraryGroupHandles,pipelineLibraryGroupHandles>>
 feature is enabled, pname:pShaderGroupCaptureReplayHandle is inherited by
 all pipelines which link against this pipeline and remains bitwise identical
 for any pipeline which references this pipeline library.
-endif::VK_EXT_pipeline_library_group_handles[]
+endif::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
 
 .Valid Usage
 ****
@@ -7422,8 +7439,8 @@ endif::VKSC_VERSION_1_0[]
 include::{chapters}/commonvalidity/create_ray_tracing_pipelines_common.adoc[]
 include::{chapters}/commonvalidity/pipeline_create_common.adoc[]
   * [[VUID-vkCreateRayTracingPipelinesNV-pNext-10150]]
-    If a slink:VkPipelineCreateFlags2CreateInfoKHR structure is included in
-    the pname:pNext chain of any element of pname:pCreateInfos,
+    If a slink:VkPipelineCreateFlags2CreateInfo structure is included in the
+    pname:pNext chain of any element of pname:pCreateInfos,
     ename:VK_PIPELINE_CREATE_2_CAPTURE_DATA_BIT_KHR flag must: not be set
 ****
 ifdef::VKSC_VERSION_1_0[]
@@ -7591,8 +7608,8 @@ endif::VK_EXT_device_generated_commands[]
   * [[VUID-VkRayTracingPipelineCreateInfoNV-None-11368]]
     {empty}
 ifdef::VK_EXT_descriptor_heap[]
-    If slink:VkPipelineCreateFlags2CreateInfoKHR::pname:flags does not
-    include ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
+    If slink:VkPipelineCreateFlags2CreateInfo::pname:flags does not include
+    ename:VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT,
 endif::VK_EXT_descriptor_heap[]
     pname:layout must: not be dlink:VK_NULL_HANDLE
 ****
@@ -7747,7 +7764,7 @@ endif::VK_NV_ray_tracing[]
 array.
 
 
-ifdef::VK_EXT_pipeline_library_group_handles[]
+ifdef::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
 If pname:pipeline was created with ename:VK_PIPELINE_CREATE_LIBRARY_BIT_KHR
 and the <<features-pipelineLibraryGroupHandles,pipelineLibraryGroupHandles>>
 feature is enabled applications can: query group handles from that pipeline,
@@ -7756,7 +7773,7 @@ These group handles remain bitwise identical for any pname:pipeline which
 references the pipeline library.
 Group indices are assigned as-if the pipeline was created without
 ename:VK_PIPELINE_CREATE_LIBRARY_BIT_KHR.
-endif::VK_EXT_pipeline_library_group_handles[]
+endif::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
 
 .Valid Usage
 ****
@@ -7774,11 +7791,11 @@ endif::VK_EXT_pipeline_library_group_handles[]
     pname:groupCount#
 ifdef::VK_KHR_pipeline_library[]
   * [[VUID-vkGetRayTracingShaderGroupHandlesKHR-pipeline-07828]]
-ifdef::VK_EXT_pipeline_library_group_handles[]
+ifdef::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
     If the
     <<features-pipelineLibraryGroupHandles,pipelineLibraryGroupHandles>>
     feature is not enabled,
-endif::VK_EXT_pipeline_library_group_handles[]
+endif::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
     pname:pipeline must: not have been created with
     ename:VK_PIPELINE_CREATE_LIBRARY_BIT_KHR
 endif::VK_KHR_pipeline_library[]
@@ -7822,7 +7839,7 @@ Once queried, this opaque data can: be provided at pipeline creation time
 slink:VkRayTracingShaderGroupCreateInfoKHR::pname:pShaderGroupCaptureReplayHandle,
 as described in <<ray-tracing-capture-replay, Ray Tracing Capture Replay>>.
 
-ifdef::VK_EXT_pipeline_library_group_handles[]
+ifdef::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
 If pname:pipeline was created with ename:VK_PIPELINE_CREATE_LIBRARY_BIT_KHR
 and the <<features-pipelineLibraryGroupHandles,pipelineLibraryGroupHandles>>
 feature is enabled applications can: query capture replay group handles from
@@ -7831,7 +7848,7 @@ The capture replay handle remains bitwise identical for any pname:pipeline
 which references the pipeline library.
 Group indices are assigned as-if the pipeline was created without
 ename:VK_PIPELINE_CREATE_LIBRARY_BIT_KHR.
-endif::VK_EXT_pipeline_library_group_handles[]
+endif::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
 
 .Valid Usage
 ****
@@ -7855,11 +7872,11 @@ endif::VK_EXT_pipeline_library_group_handles[]
     ename:VK_PIPELINE_CREATE_RAY_TRACING_SHADER_GROUP_HANDLE_CAPTURE_REPLAY_BIT_KHR
 ifdef::VK_KHR_pipeline_library[]
   * [[VUID-vkGetRayTracingCaptureReplayShaderGroupHandlesKHR-pipeline-07829]]
-ifdef::VK_EXT_pipeline_library_group_handles[]
+ifdef::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
     If the
     <<features-pipelineLibraryGroupHandles,pipelineLibraryGroupHandles>>
     feature is not enabled,
-endif::VK_EXT_pipeline_library_group_handles[]
+endif::VK_EXT_pipeline_library_group_handles,VK_KHR_pipeline_library_group_handles[]
     pname:pipeline must: not have been created with
     ename:VK_PIPELINE_CREATE_LIBRARY_BIT_KHR
 endif::VK_KHR_pipeline_library[]
@@ -7876,7 +7893,7 @@ tracing pipeline, call:
 include::{generated}/api/protos/vkGetRayTracingShaderGroupStackSizeKHR.adoc[]
 
   * pname:device is the logical device containing the ray tracing pipeline.
-  * pname:pipeline is the ray tracing pipeline object containing the shaders
+  * pname:pipeline is the ray tracing pipeline object containing the shader
     groups.
   * pname:group is the index of the shader group to query.
   * pname:groupShader is the type of shader from the group to query.
@@ -8127,13 +8144,14 @@ endif::VKSC_VERSION_1_0[]
 
 ifdef::VKSC_VERSION_1_0[]
 If the pipeline cache data pointed to by
-slink:VkPipelineCacheCreateInfo::pname:pInitialData is not compatible with
-the device, pipeline cache creation will fail and
-ename:VK_ERROR_INVALID_PIPELINE_CACHE_DATA will be returned.
+slink:VkPipelineCacheCreateInfo::pname:pInitialData is not
+<<pipelines-cache-compatibility, compatible>> with the device, pipeline
+cache creation will fail and ename:VK_ERROR_INVALID_PIPELINE_CACHE_DATA will
+be returned.
 endif::VKSC_VERSION_1_0[]
 
 Once created, a pipeline cache can: be passed to the
-flink:vkCreateGraphicsPipelines
+flink:vkCreateGraphicsPipelines,
 ifdef::VK_KHR_ray_tracing_pipeline[flink:vkCreateRayTracingPipelinesKHR,]
 ifdef::VK_NV_ray_tracing[flink:vkCreateRayTracingPipelinesNV,]
 ifdef::VK_ARM_data_graph[flink:vkCreateDataGraphPipelinesARM,]
@@ -8218,8 +8236,9 @@ endif::VKSC_VERSION_1_0[]
 ifdef::VKSC_VERSION_1_0[]
   * pname:pInitialData is a pointer to pipeline cache data that has been
     generated offline.
-    If the pipeline cache data is incompatible (as defined below) with the
-    device, ename:VK_ERROR_INVALID_PIPELINE_CACHE_DATA is returned.
+    If the pipeline cache data is <<pipelines-cache-compatibility,
+    incompatible>> with the device,
+    ename:VK_ERROR_INVALID_PIPELINE_CACHE_DATA is returned.
     If ename:VK_PIPELINE_CACHE_CREATE_USE_APPLICATION_STORAGE_BIT is set in
     pname:flags, pname:pInitialData may: only be accessed by the
     implementation during commands using the slink:VkPipelineCache object.
@@ -8307,7 +8326,7 @@ endif::VKSC_VERSION_1_0[]
 include::{generated}/validity/structs/VkPipelineCacheCreateInfo.adoc[]
 --
 
-[open,refpage='VkPipelineCacheCreateFlags',desc='Bitmask of VkPipelineCreateFlagBits',type='flags']
+[open,refpage='VkPipelineCacheCreateFlags',desc='Bitmask of VkPipelineCacheCreateFlagBits',type='flags']
 --
 include::{generated}/api/flags/VkPipelineCacheCreateFlags.adoc[]
 
@@ -8512,6 +8531,33 @@ ID, driver version, and other details of the target device.
 To allow detection of pipeline cache data that is incompatible with the
 device, the pipeline cache data must: begin with a valid pipeline cache
 header.
+
+[[pipelines-cache-compatibility]]
+Pipeline cache data is incompatible with a device if its pipeline cache
+header does not match the physical device the device was created from, such
+as when the pname:vendorID, pname:deviceID, or pname:pipelineCacheUUID
+members of the header do not match the corresponding members of
+slink:VkPhysicalDeviceProperties.
+An implementation may: also consider pipeline cache data incompatible with a
+device for other implementation-dependent reasons.
+
+Pipeline cache data may: contain pipeline cache entries that were compiled
+offline for a logical device created with different enabled device features
+or extensions than the device it is provided to.
+Implementations must: not consider pipeline cache data to be incompatible
+with a device because it contains such pipeline cache entries, and
+flink:vkCreateDevice and flink:vkCreatePipelineCache must: not fail for this
+reason.
+Requirements on creating a pipeline from such a pipeline cache entry are
+described in <<pipelines-identifier, Pipeline Identifier>>.
+
+[NOTE]
+====
+This allows a single pipeline cache to be shared by devices created with
+different enabled features or extensions, for example by middleware or by an
+application that creates more than one device configuration, without
+requiring a separate pipeline cache for each device configuration.
+====
 endif::VKSC_VERSION_1_0[]
 
 ifndef::VKSC_VERSION_1_0[]
@@ -8542,7 +8588,7 @@ in the runtime error ename:VK_ERROR_INVALID_PIPELINE_CACHE_DATA.
 endif::VKSC_VERSION_1_0[]
 ====
 
-// This text fragment is used multiple times the Pipelines and Debugging chapters.
+// This text fragment is used multiple times in the Pipelines and Debugging chapters.
 // Authors must define binary_blob_size prior to inclusion.
 ifdef::hidden[]
 // tag::binary_blob_header[]
@@ -9050,10 +9096,45 @@ existing content of the pipeline cache at pipeline creation.
 This is required for Vulkan SC where pipelines are generated offline and
 there is no shader code in the pipeline cache to match at runtime.
 
+Valid usage requirements that depend on the device, including the
+<<spirvenv, SPIR-V environment>> requirements on the SPIR-V modules that
+were used to compile a pipeline cache entry, apply to the creation of a
+pipeline from that pipeline cache entry, and are evaluated against the
+features, extensions, and properties of the device on which the pipeline is
+created.
+These requirements apply only to the pipeline cache entry used to create the
+pipeline, not to any other pipeline cache entries within the pipeline cache.
+The pipeline cache entry identified by pname:pipelineIdentifier must: also
+have been compiled offline with the same enabled device features and device
+extensions as the device on which the pipeline is created.
+The implementation may: detect at pipeline creation that the pipeline cache
+entry identified by pname:pipelineIdentifier cannot be used with the device,
+for example because it was compiled offline for a device configuration that
+enabled a feature that is not enabled on the device.
+If it does, pipeline creation fails and ename:VK_ERROR_VALIDATION_FAILED is
+returned by the corresponding ftext:vkCreate*Pipelines command.
+
+[NOTE]
+====
+Whether a pipeline compiled for one set of enabled features and extensions
+behaves correctly on a device with a different set is
+implementation-dependent, and cannot be determined from this specification.
+If the pipeline JSON is included in the pipeline cache entry (see
+slink:VkPipelineCacheSafetyCriticalIndexEntry::pname:jsonSize), and records
+the enabled device features and extensions used for offline compilation,
+validation layers are able to compare them with those enabled on the device.
+Implementations may document which device features and extensions do not
+affect the pipelines they compile.
+Applications can use such information, for example as part of a safety
+analysis, to justify using a pipeline cache entry with a device whose
+enabled features or extensions differ in ways that do not affect that
+pipeline.
+====
+
 [NOTE]
 ====
 The identifier values must be specified or generated during the offline
-pipeline cache generation and embedded in to the pipeline cache blob.
+pipeline cache generation and embedded into the pipeline cache blob.
 ====
 
 [open,refpage='VkPipelineOfflineCreateInfo',desc='Structure specifying pipeline UUID and pipeline pool size to use',type='structs']
@@ -9101,6 +9182,10 @@ be returned by the corresponding ftext:vkCreate*Pipelines command.
     same value of pname:poolEntrySize plus 1 must: be less than or equal to
     the sum of the slink:VkPipelinePoolSize::pname:poolEntryCount values
     with the same value of pname:poolEntrySize
+  * [[VUID-VkPipelineOfflineCreateInfo-pipelineIdentifier-05203]]
+    The pipeline cache entry identified by pname:pipelineIdentifier must:
+    have been compiled offline with the same enabled device features and
+    extensions as the device on which the pipeline is created
 ****
 ifdef::hidden[]
 // tag::scaddition[]
@@ -9219,7 +9304,7 @@ include::{generated}/api/structs/VkPipelineCreateInfoKHR.adoc[]
 .Valid Usage
 ****
   * [[VUID-VkPipelineCreateInfoKHR-pNext-09604]]
-    pname:pNext must: be pointer to a valid instance of
+    pname:pNext must: be a pointer to a valid instance of
     slink:VkGraphicsPipelineCreateInfo,
 ifdef::VK_AMDX_shader_enqueue[slink:VkExecutionGraphPipelineCreateInfoAMDX,]
 ifdef::VK_KHR_ray_tracing_pipeline[slink:VkRayTracingPipelineCreateInfoKHR,]
@@ -9409,13 +9494,13 @@ The sname:VkPipelineBinaryKeysAndDataKHR structure is defined as:
 include::{generated}/api/structs/VkPipelineBinaryKeysAndDataKHR.adoc[]
 
   * pname:binaryCount is the size of the pname:pPipelineBinaryKeys and
-    pname:pPipelineBinaryData arrays
+    pname:pPipelineBinaryData arrays.
   * pname:pPipelineBinaryKeys is a pointer to an array of
     slink:VkPipelineBinaryKeyKHR structures containing the pipeline binary
-    keys
+    keys.
   * pname:pPipelineBinaryData is a pointer to an array of
     slink:VkPipelineBinaryDataKHR structures containing the pipeline binary
-    data
+    data.
 
 include::{generated}/validity/structs/VkPipelineBinaryKeysAndDataKHR.adoc[]
 --
@@ -9427,8 +9512,9 @@ The sname:VkPipelineBinaryDataKHR structure is defined as:
 include::{generated}/api/structs/VkPipelineBinaryDataKHR.adoc[]
 
   * pname:dataSize is the size of the pname:pData buffer in bytes.
-  * pname:pData is a pointer to a buffer of pname:size bytes that contains
-    pipeline binary data obtained from fname:vkGetPipelineBinaryDataKHR.
+  * pname:pData is a pointer to a buffer of pname:dataSize bytes that
+    contains pipeline binary data obtained from
+    fname:vkGetPipelineBinaryDataKHR.
 
 include::{generated}/validity/structs/VkPipelineBinaryDataKHR.adoc[]
 --
@@ -9543,7 +9629,7 @@ include::{generated}/api/structs/VkReleaseCapturedPipelineDataInfoKHR.adoc[]
   * pname:sType is a elink:VkStructureType value identifying this structure.
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
-  * pname:pipeline the handle of the pipeline object to release the data
+  * pname:pipeline is the handle of the pipeline object to release the data
     from.
 
 .Valid Usage
@@ -9798,7 +9884,7 @@ const VkSpecializationInfo info =
     .mapEntryCount = 2,
     .pMapEntries = entries,
     .dataSize = sizeof(data),
-    .pdata = &data,
+    .pData = &data,
 };
 ----
 
@@ -10015,7 +10101,7 @@ ifdef::VK_EXT_provoking_vertex[]
   * [[VUID-vkCmdBindPipeline-pipelineBindPoint-04881]]
     If pname:pipelineBindPoint is ename:VK_PIPELINE_BIND_POINT_GRAPHICS and
     the <<limits-provokingVertexModePerPipeline,
-    pname:provokingVertexModePerPipeline>> limit is ename:VK_FALSE, then
+    pname:provokingVertexModePerPipeline>> limit is ename:VK_FALSE, then the
     pipeline's
     slink:VkPipelineRasterizationProvokingVertexStateCreateInfoEXT::pname:provokingVertexMode
     must: be the same as that of any other pipelines previously bound to
@@ -10214,6 +10300,39 @@ slink:VkPhysicalDeviceDriverProperties::pname:conformanceVersion less than
 reapply static state.
 ====
 
+[[dynamic-state-table]]
+
+The following lists all the dynamic state with their logical state name.
+
+Some dynamic state is tied to a single shader stage and can be ignored if
+that stage is not being used.
+
+ifdef::VK_EXT_graphics_pipeline_library[]
+Some dynamic state is tied to certain graphics pipeline state.
+The dynamic state in
+slink:VkPipelineDynamicStateCreateInfo::pname:pDynamicStates is ignored if
+the pipeline is being created without the corresponding pipeline state.
+endif::VK_EXT_graphics_pipeline_library[]
+
+Some dynamic state is ignored if there is no <<primsrast,rasterization
+stage>>.
+The pname:rasterizerDiscardEnable state is used to control if the
+rasterization stage occurs.
+
+Some dynamic state is ignored if other dynamic state is not enabled.
+Some conditions involve special conditions to be met.
+
+Each dynamic state has at least one command that can be set while recording
+the command buffer.
+If using a pipeline, there is a elink:VkDynamicState associated for each of
+these commands.
+
+ifdef::VK_EXT_shader_object[]
+When using flink:vkCreateShadersEXT to create a shader object, all dynamic
+state is dynamic, with no static equivalent.
+endif::VK_EXT_shader_object[]
+
+include::{generated}/dynamicstate/dynamic_state_table.adoc[]
 
 ifdef::VK_AMD_shader_info,VK_KHR_pipeline_executable_properties,VK_EXT_pipeline_properties[]
 [[pipelines-shader-information]]
@@ -10698,7 +10817,7 @@ include::{generated}/api/enums/VkShaderInfoTypeAMD.adoc[]
   * ename:VK_SHADER_INFO_TYPE_BINARY_AMD specifies that
     implementation-specific information will be queried.
   * ename:VK_SHADER_INFO_TYPE_DISASSEMBLY_AMD specifies that human-readable
-    disassembly of a shader.
+    disassembly of a shader will be queried.
 --
 
 [open,refpage='VkShaderStatisticsInfoAMD',desc='Statistical information about a particular shader within a pipeline',type='structs']
@@ -10707,7 +10826,7 @@ The sname:VkShaderStatisticsInfoAMD structure is defined as:
 
 include::{generated}/api/structs/VkShaderStatisticsInfoAMD.adoc[]
 
-  * pname:shaderStageMask are the combination of logical shader stages
+  * pname:shaderStageMask is the combination of logical shader stages
     contained within this shader.
   * pname:resourceUsage is a slink:VkShaderResourceUsageAMD structure
     describing internal physical device resources used by this shader.

@@ -42,6 +42,14 @@ bitwise identical between parent and child pipelines.
 In addition, querying group handles from COLLECTION objects is also
 supported with that API.
 
+=== Promotion to `VK_KHR_pipeline_library_group_handles`
+
+All functionality in this extension is included in
+`apiext:VK_KHR_pipeline_library_group_handles`, with the suffix change to
+KHR.
+The original type, enum, and command names are still available as aliases of
+the core functionality.
+
 include::{generated}/interfaces/VK_EXT_pipeline_library_group_handles.adoc[]
 
 === Version History

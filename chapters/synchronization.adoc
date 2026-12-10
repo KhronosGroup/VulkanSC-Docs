@@ -90,22 +90,22 @@ More precisely:
     happen-before *ScopedOps~2~*.
 
 [[synchronization-dependencies-chains]]
-An _execution dependency chain_ is a sequence of execution dependencies that
-form a happens-before relation between the first dependency's *ScopedOps~1~*
-and the final dependency's *ScopedOps~2~*.
-For each consecutive pair of execution dependencies, a chain exists if the
-intersection of *Scope~2nd~* in the first dependency and *Scope~1st~* in the
-second dependency is not an empty set.
+For any pair of execution dependencies, *ExeDep~A~* and *ExeDep~B~*, an
+_execution dependency chain_ exists if the intersection of *ScopedOps~2~* in
+*ExeDep~A~* and *ScopedOps~1~* in *ExeDep~B~* is not an empty set.
 The formation of a single execution dependency from an execution dependency
 chain can be described by substituting the following in the description of
 execution dependencies:
 
-  * Let *Sync* be a set of synchronization commands that generate an
-    execution dependency chain.
+  * Let *Sync* be a set of synchronization commands that form an execution
+    dependency chain.
   * Let *Scope~1st~* be the first synchronization scope of the first command
     in *Sync*.
   * Let *Scope~2nd~* be the second synchronization scope of the last command
     in *Sync*.
+
+Execution dependencies formed by execution dependency chains recursively
+form execution dependency chains, building up a total ordering of execution.
 
 Execution dependencies alone are not sufficient to guarantee that values
 resulting from writes in one set of operations can: be read from another set
@@ -404,10 +404,15 @@ include::{generated}/sync/flagDefinitions/VK_PIPELINE_STAGE_2_PRE_RASTERIZATION_
     execution on the host of reads/writes of device memory.
     This stage is not invoked by any commands recorded in a command buffer.
   * ename:VK_PIPELINE_STAGE_2_COPY_BIT specifies the execution of all
-    <<copies,copy commands>>, including flink:vkCmdCopyQueryPoolResults.
+    <<copies,copy commands>>, including flink:vkCmdCopyQueryPoolResults,
+    with the exception of
+ifdef::VK_VERSION_1_3,VK_KHR_copy_commands2[flink:vkCmdBlitImage2 and]
+    flink:vkCmdBlitImage.
   * ename:VK_PIPELINE_STAGE_2_BLIT_BIT specifies the execution of
+ifdef::VK_VERSION_1_3,VK_KHR_copy_commands2[flink:vkCmdBlitImage2 and]
     flink:vkCmdBlitImage.
   * ename:VK_PIPELINE_STAGE_2_RESOLVE_BIT specifies the execution of
+ifdef::VK_VERSION_1_3,VK_KHR_copy_commands2[flink:vkCmdResolveImage2 and]
     flink:vkCmdResolveImage.
   * ename:VK_PIPELINE_STAGE_2_CLEAR_BIT specifies the execution of
     <<clears,clear commands>>, with the exception of
@@ -489,7 +494,7 @@ ifdef::VK_KHR_video_encode_queue[]
 endif::VK_KHR_video_encode_queue[]
 ifdef::VK_NV_optical_flow[]
   * ename:VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV specifies the stage of the
-    pipeline where <<opticalflow-operations, optical flow operation>> are
+    pipeline where <<opticalflow-operations, optical flow operations>> are
     performed.
 endif::VK_NV_optical_flow[]
 ifdef::VK_HUAWEI_subpass_shading[]
@@ -571,11 +576,11 @@ endif::VK_BASE_VERSION_1_3,VK_KHR_synchronization2[]
     stext:VkTraceRaysIndirect* data structures are consumed.
 ifdef::VK_NV_device_generated_commands[]
     This stage also includes reading commands written by
-    flink:vkCmdExecuteGeneratedCommandsNV.
+    flink:vkCmdPreprocessGeneratedCommandsNV.
 endif::VK_NV_device_generated_commands[]
 ifdef::VK_EXT_device_generated_commands[]
     This stage also includes reading commands written by
-    flink:vkCmdExecuteGeneratedCommandsEXT.
+    flink:vkCmdPreprocessGeneratedCommandsEXT.
 endif::VK_EXT_device_generated_commands[]
 ifdef::VK_NV_mesh_shader,VK_EXT_mesh_shader[]
   * ename:VK_PIPELINE_STAGE_TASK_SHADER_BIT_EXT specifies the task shader
@@ -1044,7 +1049,7 @@ endif::VK_KHR_ray_tracing_maintenance1+VK_KHR_ray_tracing_pipeline[]
 ifndef::VK_KHR_ray_tracing_maintenance1[]
 ifdef::VK_NV_ray_tracing,VK_KHR_ray_tracing_pipeline[]
     specifies read access to a <<shader-binding-table, shader binding
-    table>> in any shader pipeline.
+    table>> in any shader pipeline stage.
     In addition, it
 endif::VK_NV_ray_tracing,VK_KHR_ray_tracing_pipeline[]
 endif::VK_KHR_ray_tracing_maintenance1[]
@@ -1184,13 +1189,13 @@ ifdef::VK_EXT_memory_decompression[]
     access to memory in decompression commands
     flink:vkCmdDecompressMemoryEXT and
     flink:vkCmdDecompressMemoryIndirectCountEXT.
-    Such access occurs in
+    Such access occurs in the
     ename:VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT pipeline stage.
   * ename:VK_ACCESS_2_MEMORY_DECOMPRESSION_WRITE_BIT_EXT specifies write
     access to memory in decompression commands
     flink:vkCmdDecompressMemoryEXT and
     flink:vkCmdDecompressMemoryIndirectCountEXT.
-    Such access occurs in
+    Such access occurs in the
     ename:VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT pipeline stage.
 endif::VK_EXT_memory_decompression[]
 ifdef::VK_EXT_blend_operation_advanced[]
@@ -1368,9 +1373,11 @@ endif::VK_KHR_synchronization2[]
 
 ifdef::VK_KHR_maintenance8[]
 An application can: link a slink:VkMemoryBarrierAccessFlags3KHR structure in
-the pname:pNext chain of slink:VkMemoryBarrier2,
-slink:VkBufferMemoryBarrier2, or slink:VkImageMemoryBarrier2 to provide
-additional access flags beyond those available in elink:VkAccessFlagBits2.
+the pname:pNext chain of
+ifdef::VK_KHR_device_address_commands[slink:VkMemoryRangeBarrierKHR,]
+slink:VkMemoryBarrier2, slink:VkBufferMemoryBarrier2, or
+slink:VkImageMemoryBarrier2 to provide additional access flags beyond those
+available in elink:VkAccessFlagBits2.
 
 [open,refpage='VkMemoryBarrierAccessFlags3KHR',desc='Structure specifying additional access flags',type='structs']
 --
@@ -1681,7 +1688,8 @@ ifdef::VK_EXT_fragment_density_map[]
   * ename:VK_ACCESS_FRAGMENT_DENSITY_MAP_READ_BIT_EXT specifies read access
     to a <<renderpass-fragmentdensitymapattachment, fragment density map
     attachment>> during dynamic <<fragmentdensitymapops, fragment density
-    map operations>> Such access occurs in the
+    map operations>>.
+    Such access occurs in the
     ename:VK_PIPELINE_STAGE_FRAGMENT_DENSITY_PROCESS_BIT_EXT pipeline stage.
 endif::VK_EXT_fragment_density_map[]
 ifdef::VK_KHR_fragment_shading_rate[]
@@ -1698,7 +1706,7 @@ ifdef::VK_NV_shading_rate_image[]
     ename:VK_PIPELINE_STAGE_SHADING_RATE_IMAGE_BIT_NV pipeline stage.
 ifdef::VK_KHR_fragment_shading_rate[]
     It is equivalent to
-    ename:VK_PIPELINE_STAGE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR.
+    ename:VK_ACCESS_FRAGMENT_SHADING_RATE_ATTACHMENT_READ_BIT_KHR.
 endif::VK_KHR_fragment_shading_rate[]
 endif::VK_NV_shading_rate_image[]
 
@@ -1934,7 +1942,7 @@ endif::VK_BASE_VERSION_1_3,VK_KHR_synchronization2[]
   . The order in which command buffers are specified in the
     pname:pCommandBuffers member of slink:VkSubmitInfo
 ifdef::VK_BASE_VERSION_1_3,VK_KHR_synchronization2[]
-    or slink:VkSubmitInfo2
+    or the pname:pCommandBufferInfos member of slink:VkSubmitInfo2
 endif::VK_BASE_VERSION_1_3,VK_KHR_synchronization2[]
     from lowest index to highest.
   . The order in which commands outside of a render pass were recorded to a
@@ -2196,7 +2204,7 @@ ifdef::VK_NV_external_sci_sync,VK_NV_external_sci_sync2[]
     slink:VkPhysicalDeviceExternalSciSyncFeaturesNV::pname:sciSyncExport>>
     features, or the <<features-sciSyncFence2,
     slink:VkPhysicalDeviceExternalSciSync2FeaturesNV::pname:sciSyncFence>>
-    and <<features-sciSyncExport,
+    and <<features-sciSyncExport2,
     slink:VkPhysicalDeviceExternalSciSync2FeaturesNV::pname:sciSyncExport>>
     features, must: be enabled
 endif::VK_NV_external_sci_sync,VK_NV_external_sci_sync2[]
@@ -2582,8 +2590,8 @@ include::{generated}/api/protos/vkGetFenceSciSyncFenceNV.adoc[]
 Each call to fname:vkGetFenceSciSyncFenceNV will duplicate the underlying
 stext:NvSciSyncFence handle and transfer the ownership of the
 stext:NvSciSyncFence handle to the application.
-To avoid leaking resources, the application must: release of the ownership
-of the stext:NvSciSyncFence handle when it is no longer needed.
+To avoid leaking resources, the application must: release the ownership of
+the stext:NvSciSyncFence handle when it is no longer needed.
 
 .Valid Usage
 ****
@@ -2617,8 +2625,8 @@ include::{generated}/api/protos/vkGetFenceSciSyncObjNV.adoc[]
 Each call to fname:vkGetFenceSciSyncObjNV will duplicate the underlying
 stext:NvSciSyncObj handle and transfer the ownership of the
 stext:NvSciSyncObj handle to the application.
-To avoid leaking resources, the application must: release of the ownership
-of the stext:NvSciSyncObj handle when it is no longer needed.
+To avoid leaking resources, the application must: release the ownership of
+the stext:NvSciSyncObj handle when it is no longer needed.
 
 .Valid Usage
 ****
@@ -2946,7 +2954,7 @@ slink:VkDisplayKHR object, call:
 
 include::{generated}/api/protos/vkRegisterDisplayEventEXT.adoc[]
 
-  * pname:device is a logical device associated with pname:display
+  * pname:device is a logical device associated with pname:display.
   * pname:display is the display on which the event may: occur.
   * pname:pDisplayEventInfo is a pointer to a slink:VkDisplayEventInfoEXT
     structure describing the event of interest to the application.
@@ -3350,7 +3358,7 @@ include::{generated}/api/protos/vkImportFenceSciSyncFenceNV.adoc[]
   * pname:device is the logical device that created the fence.
   * pname:pImportFenceSciSyncInfo is a pointer to a
     slink:VkImportFenceSciSyncInfoNV structure containing parameters of the
-    import operation
+    import operation.
 
 Importing a fence payload from stext:NvSciSyncFence does not transfer
 ownership of the handle to the Vulkan implementation.
@@ -3386,7 +3394,7 @@ include::{generated}/api/protos/vkImportFenceSciSyncObjNV.adoc[]
   * pname:device is the logical device that created the fence.
   * pname:pImportFenceSciSyncInfo is a pointer to a
     slink:VkImportFenceSciSyncInfoNV structure containing parameters of the
-    import operation
+    import operation.
 
 Importing a fence payload from a stext:NvSciSyncObj does not transfer
 ownership of the handle to the Vulkan implementation.
@@ -3429,7 +3437,7 @@ include::{generated}/api/structs/VkImportFenceSciSyncInfoNV.adoc[]
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * pname:fence is the fence into which the state will be imported.
-  * pname:handleType specifies the type of stext:handle.
+  * pname:handleType specifies the type of pname:handle.
   * pname:handle is the external handle to import.
 
 The handle types supported by pname:handleType are:
@@ -3660,7 +3668,7 @@ pname:pNext chain of slink:VkSemaphoreCreateInfo, then the created semaphore
 will have a default elink:VkSemaphoreType of ename:VK_SEMAPHORE_TYPE_BINARY.
 
 ifdef::VK_NV_external_sci_sync2[]
-If slink:VkSemaphoreSciSyncCreateInfoNV structure is included in the
+If a slink:VkSemaphoreSciSyncCreateInfoNV structure is included in the
 pname:pNext chain of sname:VkSemaphoreTypeCreateInfo, pname:initialValue is
 ignored.
 endif::VK_NV_external_sci_sync2[]
@@ -4200,8 +4208,8 @@ include::{generated}/api/structs/VkSemaphoreGetSciSyncInfoNV.adoc[]
     ename:VK_SEMAPHORE_TYPE_TIMELINE
   * [[VUID-VkSemaphoreGetSciSyncInfoNV-semaphore-05129]]
     pname:semaphore must: have been created with
-    slink:VkExportSemaphoreSciSyncInfoNV included pname:pNext chain of
-    slink:VkSemaphoreCreateInfo, or previously imported by
+    slink:VkExportSemaphoreSciSyncInfoNV included in the pname:pNext chain
+    of slink:VkSemaphoreCreateInfo, or previously imported by
     flink:vkImportSemaphoreSciSyncObjNV
 ****
 
@@ -4711,7 +4719,7 @@ endif::VK_KHR_timeline_semaphore[]
 ifdef::VK_NV_external_sci_sync,VK_NV_external_sci_sync2[]
   * [[VUID-VkSemaphoreWaitInfo-pSemaphores-05124]]
     If any of the semaphores in pname:pSemaphores have stext:NvSciSyncObj as
-    payload, application must: calculate the corresponding timeline
+    payload, the application must: calculate the corresponding timeline
     semaphore values in pname:pValues by calling
     <<NvSciSync2-extension-page, NvSciSync APIs>>
 endif::VK_NV_external_sci_sync,VK_NV_external_sci_sync2[]
@@ -4825,9 +4833,9 @@ endif::VK_KHR_timeline_semaphore[]
     pname:maxTimelineSemaphoreValueDifference>>
 ifdef::VK_NV_external_sci_sync,VK_NV_external_sci_sync2[]
   * [[VUID-VkSemaphoreSignalInfo-semaphores-05125]]
-    If pname:semaphores has stext:NvSciSyncObj as payload, application must:
-    calculate the corresponding timeline semaphore value in pname:value by
-    calling <<NvSciSync2-extension-page, NvSciSync APIs>>
+    If pname:semaphore has stext:NvSciSyncObj as payload, the application
+    must: calculate the corresponding timeline semaphore value in
+    pname:value by calling <<NvSciSync2-extension-page, NvSciSync APIs>>
 endif::VK_NV_external_sci_sync,VK_NV_external_sci_sync2[]
 ****
 
@@ -5330,7 +5338,7 @@ include::{generated}/api/protos/vkImportSemaphoreSciSyncObjNV.adoc[]
   * pname:device is the logical device that created the semaphore.
   * pname:pImportSemaphoreSciSyncInfo is a pointer to a
     slink:VkImportSemaphoreSciSyncInfoNV structure containing parameters of
-    the import operation
+    the import operation.
 
 Importing a semaphore payload from stext:NvSciSyncObj does not transfer
 ownership of the handle to the Vulkan implementation.
@@ -5339,7 +5347,7 @@ object, the application must: release its ownership using
 <<NvSciSync-extension-page, NvSciSync APIs>> when that ownership is no
 longer needed.
 
-Application must: not import the same stext:NvSciSyncObj with signaler
+The application must: not import the same stext:NvSciSyncObj with signaler
 access permissions into multiple instances of VkSemaphore, and must: not
 import into the same instance from which it was exported.
 
@@ -5365,7 +5373,7 @@ include::{generated}/api/structs/VkImportSemaphoreSciSyncInfoNV.adoc[]
     structure.
   * pname:semaphore is the semaphore into which the payload will be
     imported.
-  * pname:handleType specifies the type of stext:handle.
+  * pname:handleType specifies the type of pname:handle.
   * pname:handle is the external handle to import.
 
 The handle types supported by pname:handleType are:
@@ -6044,11 +6052,13 @@ include::{chapters}/commonvalidity/stage_mask_2_common.adoc[]
     pname:stageMask must: not include ename:VK_PIPELINE_STAGE_2_HOST_BIT
   * [[VUID-vkCmdResetEvent2-event-03831]]
     There must: be an execution dependency between fname:vkCmdResetEvent2
-    and the execution of any flink:vkCmdWaitEvents that includes pname:event
-    in its pname:pEvents parameter
+    and the execution of any earlier flink:vkCmdWaitEvents in
+    <<synchronization-submission-order,submission order>> that includes
+    pname:event in its pname:pEvents parameter
   * [[VUID-vkCmdResetEvent2-event-03832]]
     There must: be an execution dependency between fname:vkCmdResetEvent2
-    and the execution of any flink:vkCmdWaitEvents2 that includes
+    and the execution of any earlier flink:vkCmdWaitEvents2 in
+    <<synchronization-submission-order,submission order>> that includes
     pname:event in its pname:pEvents parameter
 ifdef::VK_BASE_VERSION_1_1,VK_KHR_device_group[]
   * [[VUID-vkCmdResetEvent2-commandBuffer-03833]]
@@ -6115,13 +6125,15 @@ include::{chapters}/commonvalidity/stage_mask_common.adoc[]
     pname:stageMask must: not include ename:VK_PIPELINE_STAGE_HOST_BIT
   * [[VUID-vkCmdResetEvent-event-03834]]
     There must: be an execution dependency between fname:vkCmdResetEvent and
-    the execution of any flink:vkCmdWaitEvents that includes pname:event in
-    its pname:pEvents parameter
+    the execution of any earlier flink:vkCmdWaitEvents in
+    <<synchronization-submission-order,submission order>> that includes
+    pname:event in its pname:pEvents parameter
 ifdef::VK_COMPUTE_VERSION_1_3,VK_KHR_synchronization2[]
   * [[VUID-vkCmdResetEvent-event-03835]]
     There must: be an execution dependency between fname:vkCmdResetEvent and
-    the execution of any flink:vkCmdWaitEvents2 that includes pname:event in
-    its pname:pEvents parameter
+    the execution of any earlier flink:vkCmdWaitEvents2 in
+    <<synchronization-submission-order,submission order>> that includes
+    pname:event in its pname:pEvents parameter
 endif::VK_COMPUTE_VERSION_1_3,VK_KHR_synchronization2[]
 ifdef::VK_BASE_VERSION_1_1,VK_KHR_device_group[]
   * [[VUID-vkCmdResetEvent-commandBuffer-01157]]
@@ -6178,7 +6190,7 @@ Signal operations for an event at index [eq]#i# are only included if:
   * The event was signaled by a flink:vkCmdSetEvent2 command that occurred
     earlier in <<synchronization-submission-order,submission order>> with a
     pname:dependencyInfo parameter exactly equal to the element of
-    pname:pDependencyInfos at index [eq]#i# ; or
+    pname:pDependencyInfos at index [eq]#i#; or
   * The event was created without ename:VK_EVENT_CREATE_DEVICE_ONLY_BIT, and
     the first <<synchronization-dependencies-scopes, synchronization scope>>
     defined by the element of pname:pDependencyInfos at index [eq]#i# only
@@ -6274,8 +6286,8 @@ endif::VK_KHR_maintenance9[]
     include pipeline stages valid for the queue family that was used to
     create the command pool that pname:commandBuffer was allocated from
   * [[VUID-vkCmdWaitEvents2-dependencyFlags-10394]]
-    The pname:dependencyFlags member of any element of pname:pDependencyInfo
-    must: not include any of the following bits:
+    The pname:dependencyFlags member of any element of
+    pname:pDependencyInfos must: not include any of the following bits:
   ** ename:VK_DEPENDENCY_BY_REGION_BIT
 ifdef::VK_BASE_VERSION_1_1,VK_KHR_device_group[]
   ** ename:VK_DEPENDENCY_DEVICE_GROUP_BIT
@@ -6877,7 +6889,7 @@ source stage mask and source access mask.
 The second <<synchronization-dependencies-scopes, synchronization scope>>
 and <<synchronization-dependencies-access-scopes, access scope>> described
 by this structure include only operations and memory accesses specified by
-destination stage mask and destination access mask.
+the destination stage mask and destination access mask.
 
 .Valid Usage
 ****
@@ -6961,7 +6973,7 @@ include::{generated}/api/structs/VkMemoryRangeBarriersInfoKHR.adoc[]
   * pname:pNext is `NULL` or a pointer to a structure extending this
     structure.
   * pname:memoryRangeBarrierCount is the length of the
-    pname:pMemoryRangeBarriers array
+    pname:pMemoryRangeBarriers array.
   * pname:pMemoryRangeBarriers is a pointer to an array of
     slink:VkMemoryRangeBarrierKHR structures defining memory dependencies
     between accesses to specified memory ranges.
@@ -7032,7 +7044,7 @@ pname:dstStageMask and pname:dstAccessMask.
 Both <<synchronization-dependencies-access-scopes, access scopes>> are
 limited to only memory accesses to memory in pname:addressRange.
 
-If the buffer from which pname:address was queried was created with a
+If the buffer from which pname:addressRange was queried was created with a
 sharing mode of ename:VK_SHARING_MODE_EXCLUSIVE, and
 pname:srcQueueFamilyIndex is not equal to pname:dstQueueFamilyIndex, this
 memory range barrier defines a <<synchronization-queue-transfers, queue
@@ -7074,9 +7086,11 @@ include::{chapters}/commonvalidity/access_mask_2_common.adoc[]
 include::{chapters}/commonvalidity/stage_mask_2_common.adoc[]
 include::{chapters}/commonvalidity/access_mask_2_common.adoc[]
 include::{chapters}/commonvalidity/barrier_queue_family_common.adoc[]
+  * [[VUID-VkMemoryRangeBarrierKHR-addressRange-12543]]
+    pname:addressRange.size must: be greater than `0`
   * [[VUID-VkMemoryRangeBarrierKHR-address-13087]]
-    If the buffer from which pname:address was queried was created with a
-    sharing mode of ename:VK_SHARING_MODE_EXCLUSIVE, and
+    If the buffer from which pname:addressRange was queried was created with
+    a sharing mode of ename:VK_SHARING_MODE_EXCLUSIVE, and
     pname:srcQueueFamilyIndex and pname:dstQueueFamilyIndex are not equal,
     pname:srcQueueFamilyIndex must: be
 ifdef::VK_VERSION_1_1,VK_KHR_external_memory[]
@@ -7088,8 +7102,8 @@ endif::VK_EXT_queue_family_foreign[]
 endif::VK_VERSION_1_1,VK_KHR_external_memory[]
     a valid queue family
   * [[VUID-VkMemoryRangeBarrierKHR-address-13088]]
-    If the buffer from which pname:address was queried was created with a
-    sharing mode of ename:VK_SHARING_MODE_EXCLUSIVE, and
+    If the buffer from which pname:addressRange was queried was created with
+    a sharing mode of ename:VK_SHARING_MODE_EXCLUSIVE, and
     pname:srcQueueFamilyIndex and pname:dstQueueFamilyIndex are not equal,
     pname:dstQueueFamilyIndex must: be
 ifdef::VK_VERSION_1_1,VK_KHR_external_memory[]
@@ -7543,8 +7557,8 @@ pname:layerCount can be set to ename:VK_REMAINING_ARRAY_LAYERS instead,
 which has the same semantics with or without the extension.
 This validation check should make it feasible for software to avoid any
 breaking changes should the pname:maintenance9 feature be enabled in the
-future, either explicitly by application or by a layer outside the control
-of the application.
+future, either explicitly by the application or by a layer outside the
+control of the application.
 ====
 endif::VK_KHR_maintenance9[]
 
@@ -8567,12 +8581,12 @@ endif::VK_BASE_VERSION_1_3,VK_KHR_synchronization2[]
 ifdef::VK_EXT_present_timing[]
   * ename:VK_TIME_DOMAIN_PRESENT_STAGE_LOCAL_EXT specifies a time domain
     unique to a particular swapchain and a specific present stage.
-    Timestamp values in this time domain are in units of nanosecond and are
+    Timestamp values in this time domain are in units of nanoseconds and are
     comparable only with other values from the same swapchain and present
     stage.
   * ename:VK_TIME_DOMAIN_SWAPCHAIN_LOCAL_EXT specifies a time domain unique
     to a particular swapchain.
-    Timestamp values in this time domain are in units of nanosecond and are
+    Timestamp values in this time domain are in units of nanoseconds and are
     comparable only with other values from the same swapchain.
 endif::VK_EXT_present_timing[]
   * ename:VK_TIME_DOMAIN_CLOCK_MONOTONIC_KHR specifies the CLOCK_MONOTONIC

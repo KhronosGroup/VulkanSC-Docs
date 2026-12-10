@@ -7,7 +7,7 @@
 from pathlib import Path
 
 from generator import GeneratorOptions, OutputGenerator, noneStr, write
-from parse_dependency import dependencyLanguageComment
+from parse_dependency import dependencyLanguageComment, pruneDependency
 from apiconventions import APIConventions as APIConventions
 conventions = APIConventions()
 
@@ -191,8 +191,22 @@ class DocOutputGenerator(OutputGenerator):
                 # To simplify this, sort the (base,dependency) requirements
                 # and put them in a set to ensure they are unique.
                 features = set()
-                # 'dependency' may be a boolean expression of extension names
+
+                # Leave out the versions and extensions which are not part
+                # of this API, and the requirements which cannot apply to it.
+                # If none apply, use all of them.
+                requiredBy = []
                 for (base,dependency) in self.apidict.requiredBy[name]:
+                    if dependency is not None:
+                        dependency = pruneDependency(dependency, self.registry.isDependencyNameInAPI)
+                        if dependency is None:
+                            continue
+                    requiredBy.append((base,dependency))
+                if not requiredBy:
+                    requiredBy = self.apidict.requiredBy[name]
+
+                # 'dependency' may be a boolean expression of extension names
+                for (base,dependency) in requiredBy:
                     if dependency is not None:
                         # 'dependency' may be a boolean expression of extension
                         # names, in which case the sorting will not work well.
@@ -398,7 +412,7 @@ class DocOutputGenerator(OutputGenerator):
                       (f"ename:{data['name']} -- {data['comment']}"
                        for data in values))
 
-    def genType(self, typeinfo, name, alias):
+    def genType(self, typeinfo, name, alias, protect=None):
         """Generate type."""
         OutputGenerator.genType(self, typeinfo, name, alias)
         typeElem = typeinfo.elem
@@ -467,7 +481,7 @@ class DocOutputGenerator(OutputGenerator):
         body += f"}} {typeName};"
         return body
 
-    def genStruct(self, typeinfo, typeName, alias):
+    def genStruct(self, typeinfo, typeName, alias, protect=None):
         """Generate struct."""
         OutputGenerator.genStruct(self, typeinfo, typeName, alias)
 
@@ -565,7 +579,7 @@ class DocOutputGenerator(OutputGenerator):
             else:
                 raise RuntimeError(f"Unrecognized enums type: {str(group_type)}")
 
-    def genGroup(self, groupinfo, groupName, alias):
+    def genGroup(self, groupinfo, groupName, alias, protect=None):
         """Generate group (e.g. C "enum" type)."""
         OutputGenerator.genGroup(self, groupinfo, groupName, alias)
 
@@ -590,7 +604,7 @@ class DocOutputGenerator(OutputGenerator):
 
         self.writeInclude('enums', groupName, body, deprecatedby, deprecatedlink, supersededby)
 
-    def genEnum(self, enuminfo, name, alias):
+    def genEnum(self, enuminfo, name, alias, protect=None):
         """Generate the C declaration for a constant (a single <enum> value)."""
 
         OutputGenerator.genEnum(self, enuminfo, name, alias)
@@ -600,12 +614,12 @@ class DocOutputGenerator(OutputGenerator):
 
         self.writeInclude('enums', name, body, self.deprecatedBy(enuminfo), enuminfo.deprecatedlink, enuminfo.supersededby)
 
-    def genCmd(self, cmdinfo, name, alias):
+    def genCmd(self, cmdinfo, name, alias, protect=None):
         "Generate command."
         OutputGenerator.genCmd(self, cmdinfo, name, alias)
 
         body = self.genRequirements(name)
-        if alias and self.registry.cmddict[alias].required:
+        if alias and self.registry.isElementRequired(alias, self.registry.cmddict):
             body += f'// Equivalent to {alias}\n'
         decls = self.makeCDecls(cmdinfo.elem)
         body += decls[0]

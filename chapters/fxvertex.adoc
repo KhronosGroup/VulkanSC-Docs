@@ -672,7 +672,7 @@ the bound pipeline state object was also created with the
 ename:VK_DYNAMIC_STATE_VERTEX_INPUT_EXT dynamic state enabled
 endif::VK_EXT_vertex_input_dynamic_state[]
 then flink:vkCmdSetVertexInputEXT can: be used instead of
-fname:vkCmdBindVertexBuffers2 to set the stride.
+fname:vkCmdBindVertexBuffers3KHR to set the stride.
 endif::VK_EXT_vertex_input_dynamic_state,VK_EXT_shader_object[]
 
 [NOTE]
@@ -739,6 +739,14 @@ ifdef::VK_EXT_robustness2,VK_KHR_robustness2[]
   * [[VUID-VkBindVertexBuffer3InfoKHR-addressRange-13075]]
     If pname:addressRange.size is 0, pname:addressRange.address must: be 0
 endif::VK_EXT_robustness2,VK_KHR_robustness2[]
+  * [[VUID-VkBindVertexBuffer3InfoKHR-None-12553]]
+    {empty}
+ifdef::VK_EXT_vertex_address_binding_unrestricted[]
+    If the <<features-vertexAddressBindingUnrestricted,
+    pname:vertexAddressBindingUnrestricted>> feature is not enabled,
+endif::VK_EXT_vertex_address_binding_unrestricted[]
+    pname:addressRange must: be a valid slink:VkStridedDeviceAddressRangeKHR
+    structure
   * [[VUID-VkBindVertexBuffer3InfoKHR-size-13072]]
     {empty}
 ifdef::VK_EXT_robustness2,VK_KHR_robustness2[]
